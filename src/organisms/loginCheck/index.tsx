@@ -55,19 +55,21 @@ const LoginCheck = () => {
     const [loading, setLoading] = useState(true); // Get wallet information
     const [isLoginProgress, setIsLoginProgress] = useState(false); // Login progress
 
+    const unlockPending = useRef(false);
+
     const finishLogin = () => {
         CommonActions.handleLoggedIn(true);
         navigateAfterLogin();
     };
 
     const handleLogin = async (_recoverValue: string, name: string, password: string) => {
-        if (isLoginProgress === true) return;
+        if (unlockPending.current) return;
+        unlockPending.current = true;
         setIsLoginProgress(true);
-        await waitForNextFrame();
-
         const loadingRequestId = CommonActions.beginLoadingProgress();
 
         try {
+            await waitForNextFrame();
             const { recoverValue: resolvedRecoverValue, needsMigration } = await getRecoverValueWithMeta(name, password);
             if (resolvedRecoverValue === null) {
                 throw new Error('Failed to decrypt wallet data.');
@@ -115,18 +117,19 @@ const LoginCheck = () => {
             });
             setIsLoginProgress(false);
         } finally {
+            unlockPending.current = false;
+            setIsLoginProgress(false);
             CommonActions.endLoadingProgress(loadingRequestId);
         }
     };
-
-    let isProcessing = false;
     const handleLoginViaBioAuth = async () => {
-        if (isProcessing === true) return;
+        if (unlockPending.current) return;
+        unlockPending.current = true;
+        setIsLoginProgress(true);
 
         let loadingRequestId: string | null = null;
 
         try {
-            isProcessing = true;
             let passwordFromBio = '';
 
             const auth = await confirmViaBioAuth();
@@ -136,7 +139,6 @@ const LoginCheck = () => {
                 passwordFromBio = result;
             } else {
                 openSelectWallet();
-                isProcessing = false;
                 return;
             }
 
@@ -156,19 +158,18 @@ const LoginCheck = () => {
                     }
                 }
 
-                isProcessing = false;
                 finishLogin();
             } else {
                 openSelectWallet();
-                isProcessing = false;
             }
         } catch (error) {
             Toast.show({
                 type: 'error',
                 text1: String(error)
             });
-            isProcessing = false;
         } finally {
+            unlockPending.current = false;
+            setIsLoginProgress(false);
             CommonActions.endLoadingProgress(loadingRequestId);
         }
     };

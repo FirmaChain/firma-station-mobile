@@ -810,33 +810,11 @@ export const getStaking = async (address: string) => {
     const stakingReward = convertToFctNumber(totalReward.total);
 
     const delegateListSort = [...delegateListOrigin].sort((a, b) => compareBigIntDesc(a.balance.amount, b.balance.amount));
-    const delegationBalanceList = delegateListSort.map((value) => {
-        return value.balance.amount;
-    });
-    const delegated = convertToFctNumber(
-        delegationBalanceList.length > 0
-            ? delegationBalanceList.reduce((prev: string, current: string) => {
-                  return (convertNumber(prev) + convertNumber(current)).toString();
-              })
-            : 0
-    );
-
-    const undelegationBalanceList = undelegateListOrigin.map((value) => {
-        return value.entries
-            .map((value) => {
-                return value.balance;
-            })
-            .reduce((prev: string, current: string) => {
-                return (convertNumber(prev) + convertNumber(current)).toString();
-            });
-    });
-    const undelegate = convertToFctNumber(
-        undelegationBalanceList.length > 0
-            ? undelegationBalanceList.reduce((prev: string, current: string) => {
-                  return (convertNumber(prev) + convertNumber(current)).toString();
-              })
-            : 0
-    );
+    const delegated = delegateListSort.reduce((sum, value) => sum + BigInt(value.balance.amount), BigInt(0)).toString();
+    const undelegate = undelegateListOrigin.reduce(
+        (sum, value) => sum + value.entries.reduce((entrySum, entry) => entrySum + BigInt(entry.balance), BigInt(0)),
+        BigInt(0)
+    ).toString();
 
     return {
         available,

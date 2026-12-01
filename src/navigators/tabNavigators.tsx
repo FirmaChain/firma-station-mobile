@@ -11,6 +11,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 // import { Image } from 'react-native';
 
+import ErrorBoundary from '@/components/errorBoundary';
 import { AppstoreIcon, InboxIcon, WalletIcon } from '@/components/icon/icon';
 
 const Tab = createBottomTabNavigator();
@@ -50,7 +51,11 @@ const TabNavigators = () => {
                     }
                 }}
             >
-                {() => <WalletScreen />}
+                {() => (
+                    <ErrorBoundary>
+                        <WalletScreen />
+                    </ErrorBoundary>
+                )}
             </Tab.Screen>
             <Tab.Screen
                 name={'Staking'}
@@ -65,7 +70,11 @@ const TabNavigators = () => {
                     }
                 }}
             >
-                {() => <StakingScreen />}
+                {({ navigation }) => (
+                    <ErrorBoundary onBack={() => navigation.navigate('Wallet')}>
+                        <StakingScreen />
+                    </ErrorBoundary>
+                )}
             </Tab.Screen>
             <Tab.Screen
                 name={'Governance'}

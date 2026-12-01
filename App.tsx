@@ -5,10 +5,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 
+import ErrorBoundary from '@/components/errorBoundary';
 import NotificationBootstrap from '@/components/notifications/notificationBootstrap';
 
 export default function App() {
     return (
+        <ErrorBoundary>
         <SafeAreaProvider>
             <Provider store={store}>
                 <PersistGate persistor={persistor}>
@@ -19,5 +21,6 @@ export default function App() {
                 </PersistGate>
             </Provider>
         </SafeAreaProvider>
+        </ErrorBoundary>
     );
 }

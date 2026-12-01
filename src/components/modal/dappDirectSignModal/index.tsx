@@ -60,7 +60,7 @@ const DappDirectSignModal = () => {
     const [productPriceSymbol, setProductPriceSymbol] = useState(_CHAIN_SYMBOL);
 
     const [chainID, setChainId] = useState('');
-    const [userSession, setUserSession] = useState(null);
+    const [userSession, setUserSession] = useState<string | null>(null);
 
     const initValues = () => {
         setIsFCT(true);

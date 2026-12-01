@@ -118,7 +118,7 @@ const DelegationBox = ({ walletName, validatorAddress, stakingState, delegations
             setAvailableButtonActive(stakingState.available > 0);
             setRewardButtonActive(stakingState.stakingReward > 0);
             setRedelegateButtonActive(delegations > 0);
-            setUndelegateButtonActive(stakingState.delegated > 0);
+            setUndelegateButtonActive(Number(stakingState.delegated) > 0);
         }
     }, [stakingState, delegations]);
 

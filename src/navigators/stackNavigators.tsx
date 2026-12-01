@@ -15,6 +15,8 @@ import WebScreen from '@/screens/webScreen';
 import RecoverWalletScreen from '@/screens/welcome/recoverWallet';
 import { createStackNavigator } from '@react-navigation/stack';
 
+import ErrorBoundary from '@/components/errorBoundary';
+
 import CreateStepOneScreen from '../screens/createWallet/stepOne';
 import CreateStepThreeScreen from '../screens/createWallet/stepThree';
 import CreateStepTwoScreen from '../screens/createWallet/stepTwo';
@@ -70,11 +72,13 @@ const StackNavigator = () => {
 
                 <Stack.Screen options={{ headerShown: false }} name={Screens.History} component={HistoryScreen} />
 
-                <Stack.Screen
-                    options={{ headerShown: false, animation: 'none' }}
-                    name={Screens.Transaction}
-                    component={TransactionScreen}
-                />
+                <Stack.Screen options={{ headerShown: false, animation: 'none' }} name={Screens.Transaction}>
+                    {(props) => (
+                        <ErrorBoundary allowRetry={false} onBack={() => props.navigation.goBack()}>
+                            <TransactionScreen {...props} />
+                        </ErrorBoundary>
+                    )}
+                </Stack.Screen>
             </Stack.Group>
 
             {/* Create Wallet */}

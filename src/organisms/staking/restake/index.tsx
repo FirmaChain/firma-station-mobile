@@ -53,7 +53,7 @@ const Restake = () => {
 
     const totalDelegate = useMemo(() => {
         if (stakingState === null) return 0;
-        return FirmaUtil.getUFCTFromFCT(stakingState.delegated);
+        return Number(stakingState.delegated);
     }, [stakingState]);
 
     const totalReward = useMemo(() => {

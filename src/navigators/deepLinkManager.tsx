@@ -131,7 +131,7 @@ const DeepLinkManager = () => {
     const getProjectId = async () => {
         try {
             const result = await getDAppProjectIdList(walletName, network);
-            return JSON.parse(result);
+            return JSON.parse(result || '{}');
         } catch (error) {
             console.log(error);
             return null;

@@ -27,3 +27,10 @@
 
 - Release build (Hermes) profiling on lower-end Android and iOS devices for JS/UI frame times (100/500 validators) and p50/p95 unlock/migration times.
 - Unit tests for `9007199254740993`, decimals `0/6/18`, `1e-7`, negative values, empty strings, corrupted storage, and render-error recovery.
+
+## Implementation Summary
+
+- **P3.** `validatorList.tsx` renders validators with one `FlatList` keyed by `validatorAddress` (`initialNumToRender` / `maxToRenderPerBatch` of 10) and folds the list header into `ListHeaderComponent`. `useValidatorData` indexes `signingInfos` once in a `Map`, and both staking hooks share a stable empty `validatorsAvatarList` instead of a new array each render.
+- **P4.** `keystoreV2.ts` derives AES-256-GCM keys with async `pbkdf2` (100,000 iterations, existing v2 envelope). `encrypt` / `decrypt` and wallet callers await that path and still fall back to legacy decryption. Password and biometric unlock in `loginCheck` and `selectWallet` share an in-flight ref so a second unlock returns immediately; the select-wallet button stays inactive while unlocking.
+- **S6.** Delegation and undelegation totals are summed with `BigInt` and kept as base-unit strings. `convertAmountByDecimalToTx` accepts only finite, non-negative, plain decimal input (rejecting signs, `1e-7`, empty, and nonnumeric values), rejects unsafe `number` magnitudes, and enforces a 0–255 decimal range.
+- **S7.** Redux Persist is `version: 1` with a `migrate` that runs `sanitizeStorage` (defaults, typed fields, prototype-key filtering). Corrupt or unparsable `persist:root` reads return `null` instead of rehydrating. `serializableCheck` ignores only redux-persist actions. `ErrorBoundary` wraps the app root, Wallet and Staking tabs, and the Transaction screen; recovery does not delete Keychain wallets.

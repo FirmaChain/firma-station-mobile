@@ -1,9 +1,9 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { BgColor, GrayColor, Lato, PointLightColor, TextGrayColor } from '@/constants/theme';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BgColor, GrayColor, Lato, PointLightColor, TextGrayColor, WhiteColor } from '@/constants/theme';
 import { CommonActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
 import { orderBy } from 'es-toolkit/compat';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, ListRenderItem, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { IValidatorState, useValidatorData } from '@/hooks/staking/hooks';
 import { DownArrow, SortASC, SortDESC } from '@/components/icon/icon';
@@ -16,12 +16,43 @@ interface IProps {
     isRefresh: boolean;
     handleIsRefresh: (refresh: boolean) => void;
     navigateValidator: (address: string) => void;
+    refresh: () => Promise<void>;
+    showValidators: boolean;
+    header: React.ReactNode;
 }
 
 const sortItems = ['Voting Power', 'Commission', 'Uptime'];
 
-const ValidatorList = ({ isRefresh, handleIsRefresh, navigateValidator }: IProps) => {
-    const { appState, dataLoadStatus } = useAppSelector((state) => state.common);
+const ValidatorList = ({ isRefresh, handleIsRefresh, navigateValidator, refresh, showValidators, header }: IProps) => {
+    const { appState, dataLoadStatus, scrollToTop } = useAppSelector((state) => state.common);
+    const listRef = useRef<FlatList<IValidatorState>>(null);
+    const refreshingRef = useRef(false);
+    const mounted = useRef(true);
+    const [refreshing, setRefreshing] = useState(false);
+
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
+    useEffect(() => {
+        if (scrollToTop) {
+            listRef.current?.scrollToOffset({ offset: 0, animated: true });
+            CommonActions.handleScrollToTop(false);
+        }
+    }, [scrollToTop]);
+
+    const onRefresh = async () => {
+        if (refreshingRef.current) return;
+        refreshingRef.current = true;
+        setRefreshing(true);
+        try {
+            await refresh();
+        } finally {
+            refreshingRef.current = false;
+            if (mounted.current) setRefreshing(false);
+        }
+    };
 
     const { validators, handleValidatorsPolling } = useValidatorData();
 
@@ -71,14 +102,27 @@ const ValidatorList = ({ isRefresh, handleIsRefresh, navigateValidator }: IProps
     const sort = sortItems[selected] === 'Commission' ? !sortWithDesc : sortWithDesc;
 
     useEffect(() => {
-        if (appState === 'active' && (validatorList.length === 0 || isRefresh)) {
+        if (showValidators && appState === 'active' && (validatorList.length === 0 || isRefresh)) {
             refreshValidators();
         }
-    }, [isRefresh]);
+    }, [isRefresh, showValidators]);
+
+    const renderItem: ListRenderItem<IValidatorState> = useCallback(({ item, index }) => (
+        <View style={styles.row}>
+            <ValidatorItem data={item} isLastItem={index === validatorList.length - 1} navigate={navigateValidator} />
+        </View>
+    ), [navigateValidator, validatorList.length]);
 
     return (
-        <View style={styles.container}>
-            <View style={styles.header}>
+        <FlatList
+            ref={listRef}
+            data={showValidators ? validatorList : []}
+            keyExtractor={(item) => item.validatorAddress}
+            renderItem={renderItem}
+            initialNumToRender={10}
+            maxToRenderPerBatch={10}
+            refreshControl={<RefreshControl tintColor={WhiteColor} refreshing={refreshing} onRefresh={onRefresh} />}
+            ListHeaderComponent={<>{header}{showValidators && <View style={styles.headerContainer}><View style={styles.header}>
                 <Text style={styles.title}>
                     List
                     <Text style={{ color: PointLightColor }}> {validatorList.length}</Text>
@@ -92,33 +136,21 @@ const ValidatorList = ({ isRefresh, handleIsRefresh, navigateValidator }: IProps
                         {sort ? <SortDESC size={20} color={GrayColor} /> : <SortASC size={20} color={GrayColor} />}
                     </TouchableOpacity>
                 </View>
-            </View>
-            <View
-                style={{
-                    backgroundColor: BgColor,
-                    flex: 1,
-                    borderBottomLeftRadius: 8,
-                    borderBottomRightRadius: 8
-                }}
-            >
-                {validatorList.map((vd: any, index: number) => {
-                    const isLastItem = index === validatorList.length - 1;
-                    return <ValidatorItem key={index} data={vd} isLastItem={isLastItem} navigate={navigateValidator} />;
-                })}
-            </View>
+            </View></View>}
             <CustomModal bgColor={BgColor} visible={openModal} handleOpen={handleOpenModal}>
                 <ModalItems initVal={selected} data={sortItems} onPressEvent={handleSelectSort} />
-            </CustomModal>
-        </View>
+            </CustomModal></>}
+        />
     );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        borderRadius: 4,
-        overflow: 'hidden',
-        justifyContent: 'center',
-        flex: 1
+    headerContainer: {
+        marginHorizontal: 20
+    },
+    row: {
+        marginHorizontal: 20,
+        backgroundColor: BgColor
     },
     header: {
         height: 48,

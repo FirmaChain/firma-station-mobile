@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { BoxColor, DisableColor, Lato, TextCatTitleColor, TextColor, TextDarkGrayColor } from '@/constants/theme';
 import { useAppSelector } from '@/redux/hooks';
-import { convertCurrent, makeDecimalPoint } from '@/util/common';
+import { convertAmount, convertCurrent, makeDecimalPoint } from '@/util/common';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { IStakingState } from '@/hooks/staking/hooks';
@@ -17,12 +17,12 @@ const StakingBox = ({ stakingValues, handleStaking }: IProps) => {
 
     const delegated = useMemo(() => {
         if (stakingValues === null) return 0;
-        return convertCurrent(makeDecimalPoint(stakingValues.delegated));
+        return convertAmount({ value: stakingValues.delegated });
     }, [stakingValues]);
 
     const undelegate = useMemo(() => {
         if (stakingValues === null) return 0;
-        return convertCurrent(makeDecimalPoint(stakingValues.undelegate));
+        return convertAmount({ value: stakingValues.undelegate });
     }, [stakingValues]);
 
     const reward = useMemo(() => {

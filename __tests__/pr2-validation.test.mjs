@@ -4,6 +4,7 @@ import {
     createCipheriv as nodeCreateCipheriv,
     createDecipheriv as nodeCreateDecipheriv,
     pbkdf2Sync as nodePbkdf2Sync,
+    pbkdf2 as nodePbkdf2,
     randomBytes as nodeRandomBytes
 } from 'node:crypto';
 import fs from 'node:fs';
@@ -90,7 +91,7 @@ const keychain = {
     }
 };
 
-const cryptoState = { failRandomBytes: 0 };
+const cryptoState = { failRandomBytes: 0, failKdf: false };
 const quickCrypto = {
     randomBytes(size) {
         if (cryptoState.failRandomBytes > 0) {
@@ -98,6 +99,13 @@ const quickCrypto = {
             throw new Error('random bytes unavailable');
         }
         return Buffer.from(nodeRandomBytes(size));
+    },
+    pbkdf2(password, salt, iterations, keylen, digest, callback) {
+        if (cryptoState.failKdf) {
+            queueMicrotask(() => callback(new Error('KDF unavailable')));
+            return;
+        }
+        nodePbkdf2(password, salt, iterations, keylen, digest, callback);
     },
     pbkdf2Sync(password, salt, iterations, keylen, digest) {
         return Buffer.from(nodePbkdf2Sync(password, salt, iterations, keylen, digest));
@@ -306,7 +314,6 @@ const {
 const { decryptLegacy, decryptV2, encryptLegacy, encryptV2, isV2EncryptedEnvelope, keyEncrypt } = keystore;
 const { getRecoverValueWithMeta, migrateRecoverValueToV2, setWalletWithBioAuth } = loadApp('@/util/wallet');
 
-const INTENDED_ZERO_BASE_UNITS = '0';
 const UNSAFE_INTEGER = '9007199254740993';
 const LEGACY_PASSWORD = 'correct horse battery';
 const LEGACY_PLAINTEXT = 'legacy-mnemonic-vector-v1';
@@ -325,10 +332,7 @@ function stored(key) {
     return keychain.entries.get(key)?.password;
 }
 
-function assertKnownGap(actual, current, intended) {
-    assert.equal(actual, current);
-    assert.notEqual(actual, intended);
-}
+
 
 function sealAtIterations(plaintext, password, iterations) {
     const salt = nodeRandomBytes(16);
@@ -443,12 +447,8 @@ describe('amount boundary values', () => {
         assert.equal(convertAmountByDecimalToTx(UNSAFE_INTEGER, 0), UNSAFE_INTEGER);
         assert.equal(convertAmountByDecimalToTx(UNSAFE_INTEGER, 6), `${UNSAFE_INTEGER}000000`);
         assert.equal(convertAmountByDecimalToTx(UNSAFE_INTEGER, 18), `${UNSAFE_INTEGER}${'0'.repeat(18)}`);
-        assert.equal(convertAmountByDecimalToTx(Number(UNSAFE_INTEGER), 0), '9007199254740992');
-        assertKnownGap(
-            convertAmount({ value: UNSAFE_INTEGER, isUfct: false, point: 0 }),
-            '9,007,199,254,740,992',
-            '9,007,199,254,740,993'
-        );
+        assert.throws(() => convertAmountByDecimalToTx(Number(UNSAFE_INTEGER), 0));
+        assert.equal(convertAmount({ value: UNSAFE_INTEGER, isUfct: false, point: 0 }), '9,007,199,254,740,993');
     });
 
     it('strips leading zeros on the fractional transaction path and keeps significant base units', () => {
@@ -457,8 +457,8 @@ describe('amount boundary values', () => {
         assert.equal(convertAmount({ value: '000001', decimal: 6, point: 6 }), '0.000001');
         assert.equal(convertAmountByDecimalToTx('0002.50', 6), '2500000');
         assert.equal(convertAmountByDecimalToTx('00.000001', 6), '1');
-        assert.equal(convertAmountByDecimalToTx('.000001', 6), '1');
-        assertKnownGap(convertAmountByDecimalToTx('0002', 6), '0002000000', '2000000');
+        assert.throws(() => convertAmountByDecimalToTx('.000001', 6));
+        assert.equal(convertAmountByDecimalToTx('0002', 6), '2000000');
     });
 
     it('truncates display decimals and applies delegate formatting thresholds', () => {
@@ -478,20 +478,16 @@ describe('amount boundary values', () => {
         assert.equal(convertDelegateAmount(10000), '0.01');
     });
 
-    it('records transaction edges whose current output differs from the intended base-unit integer', () => {
-        assert.throws(() => convertAmountByDecimalToTx('1.0000001', 6), /more decimal places than allowed \(6\)/);
-        assert.throws(() => convertAmountByDecimalToTx('0.0', 0), /more decimal places than allowed \(0\)/);
-        assert.equal(convertAmountByDecimalToTx('1.', 6), '1000000');
-        assert.equal(convertAmountByDecimalToTx('-1.5', 6), '-1500000');
-        assert.equal(convertAmountByDecimal('', 6), '0.000000');
-        assert.equal(convertAmountByDecimalToTx('', 6), '000000');
-
-        assertKnownGap(convertAmountByDecimalToTx('0', 6), '0000000', INTENDED_ZERO_BASE_UNITS);
-        assertKnownGap(convertAmountByDecimalToTx('0.0', 6), '', INTENDED_ZERO_BASE_UNITS);
-        assertKnownGap(convertAmountByDecimalToTx('0.000000', 6), '', INTENDED_ZERO_BASE_UNITS);
-        assertKnownGap(convertAmountByDecimalToTx('0.0', 18), '', INTENDED_ZERO_BASE_UNITS);
-        assertKnownGap(convertAmountByDecimalToTx('1e6', 6), '1e6000000', '1000000000000');
-        assertKnownGap(convertAmountByDecimalToTx('1e2', 0), '1e2', '100');
+    it('rejects malformed amounts and normalizes zero', () => {
+        for (const value of ['', ' ', '-1.5', '+1', '1.', '.1', '1e-7', '1e6', 'abc', '1.0000001']) {
+            assert.throws(() => convertAmountByDecimalToTx(value, 6), value);
+        }
+        for (const value of ['0', '0.0', '0.000000']) {
+            assert.equal(convertAmountByDecimalToTx(value, 6), '0');
+        }
+        for (const decimals of [-1, 256, 1.5, NaN]) {
+            assert.throws(() => convertAmountByDecimalToTx('1', decimals));
+        }
     });
 });
 
@@ -499,20 +495,20 @@ describe('keystore v2 AES-GCM envelopes', () => {
     const password = 'wallet-password';
     const secret = 'abandon ability able about above';
 
-    it('round-trips plaintext and randomizes salt and iv at 100000 iterations', () => {
+    it('round-trips plaintext and randomizes salt and iv at 100000 iterations', async () => {
         const source = fs.readFileSync(path.join(root, 'src', 'util', 'keystoreV2.ts'), 'utf8');
         assert.match(source, /const V2_ITERATIONS = 100_000;/);
         assert.match(source, /const V2_MIN_ITERATIONS = 1_000;/);
         assert.match(source, /const V2_MAX_ITERATIONS = 1_000_000;/);
 
-        const first = encryptV2(secret, password);
-        const second = encryptV2(secret, password);
+        const first = await encryptV2(secret, password);
+        const second = await encryptV2(secret, password);
         assert.notEqual(first, '');
         assert.notEqual(second, '');
         assert.notEqual(first, second);
-        assert.equal(decryptV2(first, password), secret);
-        assert.equal(decryptV2(second, password), secret);
-        assert.equal(decryptV2(encryptV2('seed-\u00e9-\u2603', password), password), 'seed-\u00e9-\u2603');
+        assert.equal(await decryptV2(first, password), secret);
+        assert.equal(await decryptV2(second, password), secret);
+        assert.equal(await decryptV2(await encryptV2('seed-\u00e9-\u2603', password), password), 'seed-\u00e9-\u2603');
 
         const payload = JSON.parse(first);
         assert.equal(payload.v, 2);
@@ -526,26 +522,26 @@ describe('keystore v2 AES-GCM envelopes', () => {
         assert.notEqual(JSON.parse(first).salt, JSON.parse(second).salt);
         assert.notEqual(JSON.parse(first).iv, JSON.parse(second).iv);
 
-        const empty = encryptV2('', password);
+        const empty = await encryptV2('', password);
         assert.equal(isV2EncryptedEnvelope(empty), true);
-        assert.equal(decryptV2(empty, password), '');
+        assert.equal(await decryptV2(empty, password), '');
     });
 
-    it('rejects a wrong password, tampering, and a malformed envelope', () => {
-        const encrypted = encryptV2(secret, password);
-        assert.equal(decryptV2(encrypted, 'other-password'), '');
+    it('rejects a wrong password, tampering, and a malformed envelope', async () => {
+        const encrypted = await encryptV2(secret, password);
+        assert.equal(await decryptV2(encrypted, 'other-password'), '');
 
         const tamperedCiphertext = JSON.parse(encrypted);
         const ciphertext = Buffer.from(tamperedCiphertext.ct, 'base64');
         ciphertext[0] ^= 0xff;
         tamperedCiphertext.ct = ciphertext.toString('base64');
-        assert.equal(decryptV2(JSON.stringify(tamperedCiphertext), password), '');
+        assert.equal(await decryptV2(JSON.stringify(tamperedCiphertext), password), '');
 
         const tamperedTag = JSON.parse(encrypted);
         const tag = Buffer.from(tamperedTag.tag, 'base64');
         tag[0] ^= 0xff;
         tamperedTag.tag = tag.toString('base64');
-        assert.equal(decryptV2(JSON.stringify(tamperedTag), password), '');
+        assert.equal(await decryptV2(JSON.stringify(tamperedTag), password), '');
 
         const valid = JSON.parse(encrypted);
         const cases = [
@@ -566,22 +562,22 @@ describe('keystore v2 AES-GCM envelopes', () => {
             JSON.stringify({ v: 2 })
         ];
         for (const envelope of cases) {
-            assert.equal(decryptV2(envelope, password), '', envelope);
+            assert.equal(await decryptV2(envelope, password), '', envelope);
         }
         assert.equal(isV2EncryptedEnvelope('{"v":2}'), true);
         assert.equal(isV2EncryptedEnvelope('{"v":1}'), false);
         assert.equal(isV2EncryptedEnvelope('not-json'), false);
     });
 
-    it('accepts iteration bounds of 1000 and 1000000 and rejects values outside that range', () => {
+    it('accepts iteration bounds of 1000 and 1000000 and rejects values outside that range', async () => {
         for (const iterations of [1_000, 1_000_000]) {
             const envelope = sealAtIterations(secret, password, iterations);
             assert.equal(JSON.parse(envelope).iter, iterations);
-            assert.equal(decryptV2(envelope, password), secret);
+            assert.equal(await decryptV2(envelope, password), secret);
         }
-        const template = JSON.parse(encryptV2(secret, password));
+        const template = JSON.parse(await encryptV2(secret, password));
         for (const iterations of [999, 1_000_001, 0, -1]) {
-            assert.equal(decryptV2(JSON.stringify({ ...template, iter: iterations }), password), '', String(iterations));
+            assert.equal(await decryptV2(JSON.stringify({ ...template, iter: iterations }), password), '', String(iterations));
         }
     });
 });
@@ -626,7 +622,7 @@ describe('v1 to v2 migration and recovery precedence', () => {
         assert.equal(stored(backupKey(name)), legacyPayload);
         assert.equal(keychain.entries.has(migrationKey(name)), false);
         assert.equal(isV2EncryptedEnvelope(stored(name)), true);
-        assert.equal(decryptV2(stored(name), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(name), keyEncrypt(name, password)), secret);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: false });
     });
 
@@ -641,7 +637,7 @@ describe('v1 to v2 migration and recovery precedence', () => {
 
         assert.equal(stored(backupKey(name)), backup);
         assert.notEqual(stored(name), primary);
-        assert.equal(decryptV2(stored(name), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(name), keyEncrypt(name, password)), secret);
         assert.equal(keychain.calls.some((call) => call.op === 'set' && call.key === backupKey(name)), false);
         assert.equal(keychain.entries.has(migrationKey(name)), false);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: false });
@@ -650,7 +646,7 @@ describe('v1 to v2 migration and recovery precedence', () => {
     it('reads primary, then staged, then backup', async () => {
         const wrappingKey = keyEncrypt(name, password);
         const primaryLegacy = encryptLegacy('primary-secret', wrappingKey);
-        const staged = encryptV2('staged-secret', wrappingKey);
+        const staged = await encryptV2('staged-secret', wrappingKey);
         const backup = encryptLegacy('backup-secret', wrappingKey);
         await keychain.setInternetCredentials(name, name, primaryLegacy);
         await keychain.setInternetCredentials(migrationKey(name), migrationKey(name), staged);
@@ -673,7 +669,7 @@ describe('v1 to v2 migration and recovery precedence', () => {
             needsMigration: true
         });
 
-        const primaryV2 = encryptV2('primary-v2-secret', wrappingKey);
+        const primaryV2 = await encryptV2('primary-v2-secret', wrappingKey);
         await keychain.setInternetCredentials(name, name, primaryV2);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), {
             recoverValue: 'primary-v2-secret',
@@ -696,6 +692,18 @@ describe('migration and bio-auth failure rollback', () => {
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: true });
         return legacyPayload;
     }
+
+    it('keeps the original wallet when asynchronous key derivation fails', async () => {
+        const legacyPayload = await recoverableLegacy();
+        cryptoState.failKdf = true;
+        try {
+            await assert.rejects(migrateRecoverValueToV2(name, password, secret), /Failed to encrypt/);
+            assert.equal(stored(name), legacyPayload);
+            assert.equal(keychain.entries.has(migrationKey(name)), false);
+        } finally {
+            cryptoState.failKdf = false;
+        }
+    });
 
     it('leaves the original secret in place when encryption fails', async () => {
         const legacyPayload = await recoverableLegacy();
@@ -744,7 +752,7 @@ describe('migration and bio-auth failure rollback', () => {
         keychain.fail('set', name);
         await assert.rejects(migrateRecoverValueToV2(name, password, secret), /set failed/);
         assert.equal(stored(name), legacyPayload);
-        assert.equal(decryptV2(stored(migrationKey(name)), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(migrationKey(name)), keyEncrypt(name, password)), secret);
         assert.equal(decryptLegacy(stored(backupKey(name)), keyEncrypt(name, password)), secret);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: true });
     });
@@ -754,16 +762,16 @@ describe('migration and bio-auth failure rollback', () => {
         keychain.fail('set', name, 'corrupt');
         await assert.rejects(migrateRecoverValueToV2(name, password, secret), /Wallet migration write failed/);
         assert.equal(stored(name).startsWith('corrupt:'), true);
-        assert.equal(decryptV2(stored(migrationKey(name)), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(migrationKey(name)), keyEncrypt(name, password)), secret);
         assert.equal(stored(backupKey(name)), legacyPayload);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: true });
 
         keychain.reset();
         await recoverableLegacy();
-        keychain.fail('get', name, 'replace', 1, encryptV2('other-secret', keyEncrypt(name, password)));
+        keychain.fail('get', name, 'replace', 1, await encryptV2('other-secret', keyEncrypt(name, password)));
         await assert.rejects(migrateRecoverValueToV2(name, password, secret), /Wallet migration verification failed after write/);
         assert.equal(isV2EncryptedEnvelope(stored(name)), true);
-        assert.equal(decryptV2(stored(name), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(name), keyEncrypt(name, password)), secret);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: false });
     });
 
@@ -771,8 +779,8 @@ describe('migration and bio-auth failure rollback', () => {
         const legacyPayload = await recoverableLegacy();
         keychain.fail('remove', migrationKey(name));
         await migrateRecoverValueToV2(name, password, secret);
-        assert.equal(decryptV2(stored(name), keyEncrypt(name, password)), secret);
-        assert.equal(decryptV2(stored(migrationKey(name)), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(name), keyEncrypt(name, password)), secret);
+        assert.equal(await decryptV2(stored(migrationKey(name)), keyEncrypt(name, password)), secret);
         assert.equal(stored(backupKey(name)), legacyPayload);
         assert.deepEqual(await getRecoverValueWithMeta(name, password), { recoverValue: secret, needsMigration: false });
     });

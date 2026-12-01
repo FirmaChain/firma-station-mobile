@@ -11,7 +11,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { useInterval } from '@/hooks/common/hooks';
 import { useDelegationData, useStakingData } from '@/hooks/staking/hooks';
-import RefreshScrollView from '@/components/parts/refreshScrollView';
 
 import BalanceBox from './balanceBox';
 import RestakeInfoBox from './restakeInfoBox';
@@ -69,17 +68,17 @@ const Staking = () => {
         navigation.navigate(Screens.Restake);
     };
 
-    const moveToValidator = (address: string) => {
+    const moveToValidator = useCallback((address: string) => {
         navigation.navigate(Screens.Validator, {
             validatorAddress: address
         });
-    };
+    }, [navigation]);
 
     const handleIsRefresh = useCallback(
         (refresh: boolean) => {
             setIsListRefresh(refresh);
         },
-        [isListRefresh]
+        []
     );
 
     const eligible = isFocused && appState === 'active' && connect && !lockStation && !isNetworkChanged;
@@ -94,23 +93,20 @@ const Staking = () => {
 
     return (
         <View style={styles.container}>
-            <RefreshScrollView background={BgColor} refreshFunc={refreshStates}>
-                {connect && isNetworkChanged === false && (
-                    <>
-                        <View style={styles.box}>
-                            <RewardBox walletName={walletName} reward={stakingReward} transactionHandler={handleWithdrawAll} />
-                            <BalanceBox stakingValues={stakingState} />
-                            <RestakeInfoBox
-                                stakingState={stakingState}
-                                grantStates={stakingGrantActivation}
-                                moveToRestake={moveToRestake}
-                            />
-                        </View>
-
-                        <StakingLists isRefresh={isListRefresh} handleIsRefresh={handleIsRefresh} navigateValidator={moveToValidator} />
-                    </>
-                )}
-            </RefreshScrollView>
+            <StakingLists
+                isRefresh={isListRefresh}
+                handleIsRefresh={handleIsRefresh}
+                navigateValidator={moveToValidator}
+                refresh={refreshStates}
+                visible={connect === true && !isNetworkChanged}
+                header={
+                    <View style={styles.box}>
+                        <RewardBox walletName={walletName} reward={stakingReward} transactionHandler={handleWithdrawAll} />
+                        <BalanceBox stakingValues={stakingState} />
+                        <RestakeInfoBox stakingState={stakingState} grantStates={stakingGrantActivation} moveToRestake={moveToRestake} />
+                    </View>
+                }
+            />
         </View>
     );
 };

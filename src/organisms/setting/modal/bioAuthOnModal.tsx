@@ -48,7 +48,8 @@ const RadioOnModal = ({ walletName, open, book, setOpenModal, bioAuthhandler }: 
                         }
 
                         if (result) {
-                            const w = decrypt(result.password, key);
+                            const w = await decrypt(result.password, key);
+                            if (requestId !== validationRequestIdRef.current) return;
                             setActive(w !== '');
                         }
                     } catch (error) {

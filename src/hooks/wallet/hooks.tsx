@@ -14,8 +14,8 @@ import { COINGECKO, COINGECKO_PRICE_LIST } from '../../../config';
 export interface IBalanceState {
     available: number;
     delegateAvailable: number;
-    delegated: number;
-    undelegate: number;
+    delegated: string | number;
+    undelegate: string | number;
     reward: number;
 }
 
