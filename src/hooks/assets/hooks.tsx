@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ICON_CW_NFT_THUMBNAIL } from '@/constants/images';
 import { useCWContext } from '@/context/cwContext';
 import { useAppSelector } from '@/redux/hooks';
@@ -17,11 +17,20 @@ export const useCW721 = () => {
     const { network, cw721Contracts } = useAppSelector((state) => state.storage);
 
     const nonExistStoreValue = Boolean(cw721Contracts === undefined || cw721Contracts[address] === undefined);
-    const { handleUpdateCW721WholeData } = useCWContext();
+    const { handleUpdateCW721WholeData, queryKey } = useCWContext();
+    const generation = useRef(0);
+    const identity = useRef({ queryKey, cw721Contracts });
+    if (identity.current.queryKey !== queryKey || identity.current.cw721Contracts !== cw721Contracts) {
+        identity.current = { queryKey, cw721Contracts };
+        generation.current++;
+    }
+    useEffect(() => () => { generation.current++; }, []);
 
     const handleCW721ContractsInfo = useCallback(async () => {
+        const id = ++generation.current;
         try {
-            if (nonExistStoreValue) {
+            if (!address || nonExistStoreValue) {
+                handleUpdateCW721WholeData([], queryKey);
                 return;
             }
 
@@ -49,11 +58,11 @@ export const useCW721 = () => {
                 })
             );
 
-            handleUpdateCW721WholeData(list);
+            if (id === generation.current) handleUpdateCW721WholeData(list, queryKey);
         } catch (error) {
-            console.log(error);
+            throw error;
         }
-    }, [cw721Contracts, nonExistStoreValue, handleUpdateCW721WholeData, network]);
+    }, [cw721Contracts, nonExistStoreValue, handleUpdateCW721WholeData, network, address, queryKey]);
 
     // const handleThumbnail = async (contract: string, totalNFTIds: string[]) => {
     //     try {
@@ -89,11 +98,20 @@ export const useCW20 = () => {
     const { network, cw20Contracts } = useAppSelector((state) => state.storage);
 
     const nonExist20StoreValue = Boolean(cw20Contracts === undefined || cw20Contracts[address] === undefined);
-    const { handleUpdateCW20WholeData } = useCWContext();
+    const { handleUpdateCW20WholeData, queryKey } = useCWContext();
+    const generation = useRef(0);
+    const identity = useRef({ queryKey, cw20Contracts });
+    if (identity.current.queryKey !== queryKey || identity.current.cw20Contracts !== cw20Contracts) {
+        identity.current = { queryKey, cw20Contracts };
+        generation.current++;
+    }
+    useEffect(() => () => { generation.current++; }, []);
 
     const handleCW20ContractsInfo = useCallback(async () => {
+        const id = ++generation.current;
         try {
-            if (nonExist20StoreValue) {
+            if (!address || nonExist20StoreValue) {
+                handleUpdateCW20WholeData([], queryKey);
                 return;
             }
 
@@ -124,11 +142,11 @@ export const useCW20 = () => {
                 })
             );
 
-            handleUpdateCW20WholeData(list);
+            if (id === generation.current) handleUpdateCW20WholeData(list, queryKey);
         } catch (error) {
-            console.log(error);
+            throw error;
         }
-    }, [cw20Contracts, nonExist20StoreValue, handleUpdateCW20WholeData, network]);
+    }, [cw20Contracts, nonExist20StoreValue, handleUpdateCW20WholeData, network, address, queryKey]);
 
     return {
         handleCW20ContractsInfo

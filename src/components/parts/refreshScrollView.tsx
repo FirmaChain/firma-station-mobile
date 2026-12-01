@@ -20,7 +20,7 @@ import { ScrollToTop } from '../icon/icon';
 
 interface IProps {
     scrollEndFunc?: (evt: NativeSyntheticEvent<NativeScrollEvent>) => void;
-    refreshFunc: () => void;
+    refreshFunc: () => void | Promise<void>;
     background?: string;
     scrollToTop?: boolean;
     toTopButton?: boolean;
@@ -38,18 +38,28 @@ const RefreshScrollView = ({
     const { scrollToTop: commonScrollToTop } = useAppSelector((state) => state.common);
     const [refreshing, setRefreshing] = useState(false);
     const scrollRef = useRef<ScrollViewInstance>(null);
+    const inFlight = useRef(false);
+    const mounted = useRef(true);
+
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
 
     const [activeButton, setActiveButton] = useState(false);
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
     const onRefresh = async () => {
+        if (inFlight.current) return;
+        inFlight.current = true;
+        setRefreshing(true);
         try {
-            setRefreshing(true);
-            refreshFunc();
-            setRefreshing(false);
+            await refreshFunc();
         } catch (error) {
-            setRefreshing(false);
             console.log(error);
+        } finally {
+            inFlight.current = false;
+            if (mounted.current) setRefreshing(false);
         }
     };
 

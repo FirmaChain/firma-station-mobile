@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { GUIDE_URI } from '@/../config';
 import { HISTORY_NOT_EXIST } from '@/constants/common';
 import { BgColor, Lato, TextDarkGrayColor, WhiteColor } from '@/constants/theme';
@@ -6,9 +6,9 @@ import { Screens, StackParamList } from '@/navigators/appRoutes';
 import { useAppSelector } from '@/redux/hooks';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { FlatList, Linking, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { IHistoryState, useHistoryData } from '@/hooks/wallet/hooks';
+import { useHistoryData } from '@/hooks/wallet/hooks';
 import Container from '@/components/parts/containers/conatainer';
 
 import HistoryList from './historyList';
@@ -20,36 +20,20 @@ const History = () => {
     const { address: walletAddress } = useAppSelector((state) => state.wallet);
 
     const navigation: ScreenNavgationProps = useNavigation();
-    const { historyList, handleHistoryOffset, handleHisotyPolling } = useHistoryData();
-
-    const [isLoading, setIsLoading] = useState(true);
+    const { historyList, loading, hasMore, error, handleHistoryOffset, handleHisotyPolling } = useHistoryData();
     const [historyRefresh, setHistoryRefresh] = useState(false);
-    const [loadedHistoryList, setLoadedHistoryList] = useState<Array<IHistoryState>>([]);
+    const itemsSkeleton = useMemo(() => Array.from({ length: Math.min(historyVolume?.[walletAddress] || 5, 15) }), [historyVolume, walletAddress]);
+    const isLoading = loading && historyList.list.length === 0 && !historyRefresh;
 
-    const historyHashMap = useRef(new Map<string, boolean>());
-
-    const itemsSkeleton = useMemo(() => {
-        if (historyVolume === undefined) return null;
-        if (historyVolume[walletAddress] === undefined) return null;
-        const length = historyVolume[walletAddress] > 15 ? 15 : historyVolume[walletAddress];
-        const array = Array.from({ length: length });
-        return array;
-    }, [historyVolume[walletAddress]]);
-
-    const historyOffsetHandler = (reset: boolean) => {
-        if (reset) {
-            handleHistoryOffset(reset);
-        } else {
-            if (loadedHistoryList.length >= 30) handleHistoryOffset(reset);
-        }
+    const historyOffsetHandler = async () => {
+        if (loading || historyRefresh || !hasMore) return;
+        try { await handleHistoryOffset(false); } catch (failure) { console.error(failure); }
     };
 
-    const refreshStates = () => {
-        if (handleHisotyPolling !== undefined) {
-            setHistoryRefresh(true);
-            handleHisotyPolling();
-            setHistoryRefresh(false);
-        }
+    const refreshStates = async () => {
+        setHistoryRefresh(true);
+        try { await handleHisotyPolling(); } catch (failure) { console.error(failure); }
+        finally { setHistoryRefresh(false); }
     };
 
     const handleMoveToWeb = (uri: string) => {
@@ -64,68 +48,25 @@ const History = () => {
         navigation.goBack();
     };
 
-    //? Fix: prevent duplicate data on refresh
-    useEffect(() => {
-        if (historyList !== undefined && historyList.list.length > 0) {
-            if (loadedHistoryList.length === 0) {
-                historyHashMap.current.clear();
-                historyList.list.forEach((item) => historyHashMap.current.set(item.hash, true));
-                setLoadedHistoryList(historyList.list);
-            } else {
-                const newItems = historyList.list.filter((item) => !historyHashMap.current.has(item.hash));
-                newItems.forEach((item) => historyHashMap.current.set(item.hash, true));
-                setLoadedHistoryList((prev) => [...prev, ...newItems]);
-            }
-        }
-    }, [historyList]);
-
-    useEffect(() => {
-        if (itemsSkeleton) {
-            if (itemsSkeleton.length > 0 && loadedHistoryList.length > 0) {
-                setIsLoading(false);
-            }
-
-            if (itemsSkeleton.length === 0) {
-                setIsLoading(false);
-            }
-        }
-    }, [itemsSkeleton, loadedHistoryList, isLoading]);
-
-    useEffect(() => {
-        refreshStates();
-    }, []);
-
     return (
         <Container title="History" handleGuide={() => handleMoveToWeb('history')} backEvent={handleBack}>
             <View style={[styles.listBox, { justifyContent: historyList.list.length > 0 ? 'space-between' : 'center' }]}>
                 <View style={styles.container}>
-                    {itemsSkeleton && (
-                        <React.Fragment>
-                            {itemsSkeleton.length > 0 ? (
-                                <FlatList
-                                    data={isLoading ? itemsSkeleton : loadedHistoryList}
-                                    showsVerticalScrollIndicator={false}
-                                    refreshControl={
-                                        <RefreshControl
-                                            tintColor={WhiteColor}
-                                            progressBackgroundColor={'transparent'}
-                                            refreshing={historyRefresh}
-                                            onRefresh={refreshStates}
-                                        />
-                                    }
-                                    onEndReached={() => historyOffsetHandler(false)}
-                                    onEndReachedThreshold={0.6}
-                                    renderItem={({ item }) => {
-                                        return <HistoryList item={item} loading={isLoading} handleExplorer={handleMoveToWeb} />;
-                                    }}
-                                />
-                            ) : (
-                                <View style={{ flex: 1, justifyContent: 'center' }}>
-                                    <Text style={[styles.notice, { display: isLoading ? 'none' : 'flex' }]}>{HISTORY_NOT_EXIST}</Text>
-                                </View>
-                            )}
-                        </React.Fragment>
-                    )}
+                    <FlatList
+                        data={isLoading ? itemsSkeleton : historyList.list}
+                        showsVerticalScrollIndicator={false}
+                        keyExtractor={(item: any, index) => isLoading ? `skeleton-${index}` : String(item.hash)}
+                        refreshControl={<RefreshControl tintColor={WhiteColor} refreshing={historyRefresh} onRefresh={refreshStates} />}
+                        onEndReached={() => { if (!error) void historyOffsetHandler(); }}
+                        onEndReachedThreshold={0.6}
+                        renderItem={({ item }) => <HistoryList item={item} loading={isLoading} handleExplorer={handleMoveToWeb} />}
+                        ListEmptyComponent={!loading && !error ? <Text style={styles.notice}>{HISTORY_NOT_EXIST}</Text> : undefined}
+                        ListFooterComponent={loading && !isLoading && !historyRefresh ? <ActivityIndicator /> : error ? (
+                            <TouchableOpacity onPress={() => { void (historyList.list.length ? historyOffsetHandler() : refreshStates()); }}>
+                                <Text style={styles.notice}>Retry</Text>
+                            </TouchableOpacity>
+                        ) : undefined}
+                    />
                 </View>
             </View>
         </Container>

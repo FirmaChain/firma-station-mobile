@@ -65,7 +65,7 @@ const CW721Item = ({
 }: CW721ItemProps) => {
     const drag = useReorderableDrag();
     const navigation: ScreenNavgationProps = useNavigation();
-    const { cw721Thumbnail, handleCw721Thumbnail } = useCWContext();
+    const { cw721Thumbnail, handleCw721Thumbnail, queryKey } = useCWContext();
 
     const handleThumbnail = async (item: ICW721ContractState) => {
         try {
@@ -93,10 +93,10 @@ const CW721Item = ({
                 }
             }
 
-            handleCw721Thumbnail(item.address, images);
+            handleCw721Thumbnail(item.address, images, queryKey);
         } catch (error) {
             console.log(error);
-            handleCw721Thumbnail(item.address, []);
+            handleCw721Thumbnail(item.address, [], queryKey);
         }
     };
 
@@ -257,7 +257,7 @@ const CW721List = ({ data, isEdit }: IProps) => {
     const { network, cw721Contracts } = useAppSelector((state) => state.storage);
 
     const fadeAnim = useRef(new Animated.Value(0)).current;
-    const { handleUpdateCW721WholeData } = useCWContext();
+    const { handleUpdateCW721WholeData, queryKey } = useCWContext();
     const nonExistStoreValue = Boolean(cw721Contracts === undefined || cw721Contracts[address] === undefined);
 
     const [removeItemAddr, setRemoveItemAddr] = useState<string>('');
@@ -273,7 +273,7 @@ const CW721List = ({ data, isEdit }: IProps) => {
 
     const removeContract = (removeAddress: string) => {
         const newData: ICW721ContractState[] = initialData.filter((_item) => _item.address.toLowerCase() !== removeAddress.toLowerCase());
-        handleUpdateCW721WholeData(newData);
+        handleUpdateCW721WholeData(newData, queryKey);
 
         /*
         ? to remove address immediately, redux update is madatory.
@@ -327,7 +327,7 @@ const CW721List = ({ data, isEdit }: IProps) => {
 
     const recreateList = (data: ICW721ContractState[]) => {
         const newCWData = data.map((item) => ({ ...item }));
-        handleUpdateCW721WholeData(newCWData);
+        handleUpdateCW721WholeData(newCWData, queryKey);
 
         // update redux after context state is being updated
         setTimeout(() => {

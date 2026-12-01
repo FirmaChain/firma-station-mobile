@@ -336,8 +336,7 @@ class ConnectClient {
                 else return value;
             });
         } catch (e) {
-            console.log(e);
-            throw new Error('Invalid QR(' + e + ')');
+            throw e;
         }
     }
 

@@ -25,12 +25,22 @@ const logNotification = (message: string, ...detail: unknown[]) => {
     console.info('[FCM]', message, ...detail);
 };
 
-const resolveTitle = (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-    return remoteMessage.notification?.title ?? remoteMessage.data?.title ?? 'Notification';
+const normalizeString = (value: unknown, fallback: string): string => {
+    if (typeof value === 'string') return value;
+    if (value == null) return fallback;
+    try {
+        return JSON.stringify(value) ?? fallback;
+    } catch {
+        return fallback;
+    }
 };
 
-const resolveBody = (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
-    return remoteMessage.notification?.body ?? remoteMessage.data?.body ?? remoteMessage.data?.message ?? '';
+const resolveTitle = (remoteMessage: FirebaseMessagingTypes.RemoteMessage): string => {
+    return normalizeString(remoteMessage.notification?.title ?? remoteMessage.data?.title, 'Notification');
+};
+
+const resolveBody = (remoteMessage: FirebaseMessagingTypes.RemoteMessage): string => {
+    return normalizeString(remoteMessage.notification?.body ?? remoteMessage.data?.body ?? remoteMessage.data?.message, '');
 };
 
 const normalizeData = (data: FirebaseMessagingTypes.RemoteMessage['data']): Record<string, string> => {

@@ -103,7 +103,7 @@ const Wallet = () => {
 
     useInterval(
         () => {
-            refreshStates();
+            void refreshStates().catch(console.error);
         },
         dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
         true
@@ -111,7 +111,7 @@ const Wallet = () => {
 
     useEffect(() => {
         if (isFocused) {
-            refreshStates();
+            void refreshStates().catch(console.error);
             if (isInit === false) {
                 setIsInit(true);
             }

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { TRANSACTION_TYPE_MODEL } from '@/constants/common';
 import { PointColor } from '@/constants/theme';
 import { getHistoryByAddressData } from '@/gql/query';
 import { StorageActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
+import { store } from '@/redux/store';
 import { convertNumber } from '@/util/common';
 import { getBalanceFromAdr } from '@/util/firma';
 import kyInstance from '@/util/kyService';
@@ -42,23 +43,23 @@ export const useBalanceData = () => {
     const { lockStation } = useAppSelector((state) => state.common);
 
     const [balance, setBalance] = useState(0);
+    const key = JSON.stringify([network, walletAddress]);
+    const currentKey = useRef(key);
+    const generation = useRef(0);
+    if (currentKey.current !== key) { currentKey.current = key; generation.current++; }
 
-    async function getBalance() {
-        if (walletAddress === '' || walletAddress === undefined) return;
-        try {
-            const result = await getBalanceFromAdr(walletAddress);
-            setBalance(convertNumber(result));
-        } catch (error) {
-            console.log(error);
-            throw error;
-        }
-    }
+    const getBalance = useCallback(async () => {
+        if (!walletAddress) return;
+        const id = ++generation.current;
+        const result = await getBalanceFromAdr(walletAddress);
+        if (id === generation.current && currentKey.current === key) setBalance(convertNumber(result));
+    }, [walletAddress, network]);
 
     useEffect(() => {
-        if (lockStation === false) {
-            getBalance();
-        }
-    }, [network, lockStation]);
+        setBalance(0);
+        if (!lockStation) void getBalance().catch(console.error);
+        return () => { generation.current++; };
+    }, [getBalance, lockStation]);
 
     return {
         balance,
@@ -68,19 +69,29 @@ export const useBalanceData = () => {
 
 export const useHistoryData = () => {
     const { address: walletAddress } = useAppSelector((state) => state.wallet);
-    const { network, historyVolume } = useAppSelector((state) => state.storage);
+    const { network } = useAppSelector((state) => state.storage);
 
     const [historyList, setHistoryList] = useState<IHistoryListState>({
         list: []
     });
     const [recentHistory, setRecentHistory] = useState<IHistoryState>();
-    const [historyOffset, setHistoryOffset] = useState(0);
-
-    const handleHistoryOffset = (reset: boolean) => {
-        const offset = reset ? 0 : historyOffset + 30;
-        setHistoryOffset(offset);
-        getHistoryByAddress(offset);
-    };
+    const [loading, setLoading] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+    const [error, setError] = useState<unknown>(null);
+    const key = JSON.stringify([network, walletAddress]);
+    const identity = useRef(key);
+    const generation = useRef(0);
+    const offsetRef = useRef(0);
+    const moreRef = useRef(true);
+    const hashes = useRef(new Set<string>());
+    const active = useRef<{ promise: Promise<void>; refresh: boolean } | null>(null);
+    const queued = useRef<Promise<void> | null>(null);
+    if (identity.current !== key) {
+        identity.current = key;
+        generation.current++;
+        active.current = null;
+        queued.current = null;
+    }
 
     const convertMsgType = (type: string) => {
         let result = TRANSACTION_TYPE_MODEL[type];
@@ -99,83 +110,85 @@ export const useHistoryData = () => {
         return 'Failed';
     }
 
-    const getHistoryByAddress = useCallback(
-        (offset: number) => {
-            getHistoryByAddressData({
-                network,
-                address: `{${walletAddress}}`,
-                offset: offset,
-                limit: 30
-            })
-                .then(async (data) => {
-                    if (offset === 0) {
-                        if (historyVolume === undefined) {
-                            StorageActions.handleHistoryVolume({
-                                [walletAddress]: data.messagesByAddress.length
-                            });
-                        } else {
-                            StorageActions.handleHistoryVolume({
-                                ...historyVolume,
-                                [walletAddress]: data.messagesByAddress.length
-                            });
-                        }
-                    }
-
-                    const list = data.messagesByAddress.map((value: any) => {
-                        const result = {
-                            hash: value.transaction.hash,
-                            success: convertResult(value.transaction.success),
-                            type: convertMsgType(value.transaction.messages[0]['@type']),
-                            timestamp: value.transaction.block.timestamp,
-                            block: value.transaction.block.height
-                        };
-
-                        return result;
-                    });
-
-                    if (list.length > 0 && list[0].hash !== recentHistory?.hash) {
-                        setRecentHistory(list[0]);
-                    }
-
-                    setHistoryList((prevState) => ({
-                        ...prevState,
-                        list
-                    }));
-                })
-                .catch((error) => {
-                    console.log(error);
-                    throw error;
-                });
-        },
-        [walletAddress, network]
-    );
-
-    const handleHisotyPolling = async () => {
-        try {
-            handleHistoryOffset(true);
-        } catch (error) {
-            throw error;
+    const requestPage = useCallback((refresh: boolean): Promise<void> => {
+        if (!walletAddress) return Promise.resolve();
+        if (active.current) {
+            if (!refresh || active.current.refresh) return active.current.promise;
+            if (!queued.current) {
+                const pending = active.current.promise;
+                const currentGeneration = generation.current;
+                queued.current = pending.catch(() => {}).then(() => {
+                    if (generation.current === currentGeneration && identity.current === key) return requestPage(true);
+                }).finally(() => { if (generation.current === currentGeneration) queued.current = null; });
+            }
+            return queued.current;
         }
-    };
+        if (!refresh && !moreRef.current) return Promise.resolve();
+        const id = generation.current;
+        const offset = refresh ? 0 : offsetRef.current + 30;
+        setLoading(true);
+        setError(null);
+        const promise = (async () => {
+            try {
+                const data = await getHistoryByAddressData({ network, address: `{${walletAddress}}`, offset, limit: 30 });
+                if (generation.current !== id || identity.current !== key) return;
+                const list: IHistoryState[] = data.messagesByAddress.map((value: any) => ({
+                    hash: value.transaction.hash,
+                    success: convertResult(value.transaction.success),
+                    type: convertMsgType(value.transaction.messages[0]['@type']),
+                    timestamp: value.transaction.block.timestamp,
+                    block: value.transaction.block.height
+                }));
+                if (refresh) hashes.current.clear();
+                const unique = list.filter((item) => {
+                    if (hashes.current.has(item.hash)) return false;
+                    hashes.current.add(item.hash);
+                    return true;
+                });
+                offsetRef.current = offset;
+                moreRef.current = data.messagesByAddress.length === 30;
+                setHasMore(moreRef.current);
+                setHistoryList((previous) => ({ list: refresh ? unique : [...previous.list, ...unique] }));
+                if (refresh) {
+                    setRecentHistory(list[0]);
+                    StorageActions.handleHistoryVolume({ ...store.getState().storage.historyVolume, [walletAddress]: data.messagesByAddress.length });
+                }
+            } catch (failure) {
+                if (generation.current === id && identity.current === key) setError(failure);
+                throw failure;
+            } finally {
+                if (generation.current === id && identity.current === key) {
+                    active.current = null;
+                    setLoading(false);
+                }
+            }
+        })();
+        active.current = { promise, refresh };
+        return promise;
+    }, [network, walletAddress]);
+
+    const handleHistoryOffset = useCallback((reset: boolean) => requestPage(reset), [requestPage]);
+    const handleHisotyPolling = useCallback(() => requestPage(true), [requestPage]);
 
     useEffect(() => {
-        const handleRefreshHistory = async () => {
-            try {
-                setHistoryList({ list: [] });
-                setRecentHistory(undefined);
-                await handleHisotyPolling();
-            } catch (error) {
-                console.log(error);
-                throw error;
-            }
-        };
-
-        handleRefreshHistory();
-    }, [network]);
+        offsetRef.current = 0;
+        moreRef.current = true;
+        hashes.current.clear();
+        setHistoryList({ list: [] });
+        setRecentHistory(undefined);
+        setError(null);
+        setHasMore(true);
+        setLoading(false);
+        if (walletAddress) void handleHisotyPolling().catch(console.error);
+        return () => { generation.current++; active.current = null; queued.current = null; };
+    }, [handleHisotyPolling, walletAddress]);
 
     return {
         historyList,
         recentHistory,
+        loading,
+        hasMore,
+        error,
         handleHisotyPolling,
         handleHistoryOffset
     };

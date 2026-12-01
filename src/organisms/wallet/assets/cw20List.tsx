@@ -202,7 +202,7 @@ const CW20List = ({ isEdit, data }: IProps) => {
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
     const nonExist20StoreValue = Boolean(cw20Contracts === undefined || cw20Contracts[address] === undefined);
-    const { handleUpdateCW20WholeData } = useCWContext();
+    const { handleUpdateCW20WholeData, queryKey } = useCWContext();
 
     const [removeItemAddr, setRemoveItemAddr] = useState<string>('');
 
@@ -217,7 +217,7 @@ const CW20List = ({ isEdit, data }: IProps) => {
 
     const removeContract = (removeAddress: string) => {
         const newData: ICW20ContractState[] = initialData.filter((_item) => _item.address.toLowerCase() !== removeAddress.toLowerCase());
-        handleUpdateCW20WholeData(newData);
+        handleUpdateCW20WholeData(newData, queryKey);
 
         if (nonExist20StoreValue) {
             StorageActions.handleCW20Contracts({ ...cw20Contracts, [address]: [] });
@@ -261,7 +261,7 @@ const CW20List = ({ isEdit, data }: IProps) => {
 
     const recreateList = (data: ICW20ContractState[]) => {
         const newCWData = data.map((item) => ({ ...item }));
-        handleUpdateCW20WholeData(newCWData);
+        handleUpdateCW20WholeData(newCWData, queryKey);
 
         // update redux after context state is being updated
         setTimeout(() => {
