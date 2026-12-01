@@ -11,7 +11,8 @@ interface ICWContractState {
 
 export interface ICW20ContractState extends ICWContractState {
     decimal: number;
-    marketing: Cw20MarketingInfo;
+    stale?: boolean;
+    marketing: Cw20MarketingInfo | null;
     totalSupply: string;
     imgURI: string;
     available: number;
@@ -20,7 +21,7 @@ export interface ICW20ContractState extends ICWContractState {
 
 export interface ICW721ContractState extends ICWContractState {
     totalSupply: number;
-    totalNFTIds: string[];
+    stale?: boolean;
     images: null | string[];
     network: string;
 }

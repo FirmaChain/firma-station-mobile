@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { DATA_RELOAD_INTERVAL } from '@/constants/common';
 import { BgColor } from '@/constants/theme';
 import { useIBCTokenContext } from '@/context/ibcTokenContext';
@@ -6,6 +6,7 @@ import { Screens, StackParamList } from '@/navigators/appRoutes';
 import { CommonActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
 import { getTokenList } from '@/util/firma';
+import { singleFlight } from '@/util/readRetry';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { StyleSheet, View } from 'react-native';
@@ -41,14 +42,12 @@ const Wallet = () => {
     const isFocused = useIsFocused();
 
     const { address: walletAddress } = useAppSelector((state) => state.wallet);
-    const { dataLoadStatus, isNetworkChanged, connect } = useAppSelector((state) => state.common);
-    const { historyVolume: storageHistoryVolume } = useAppSelector((state) => state.storage);
+    const { dataLoadStatus, isNetworkChanged, connect, appState, lockStation } = useAppSelector((state) => state.common);
+    const { historyVolume: storageHistoryVolume, network } = useAppSelector((state) => state.storage);
 
     const { recentHistory, handleHisotyPolling } = useHistoryData();
     const { stakingState, getStakingState } = useStakingData();
     const { setTokenList, setIbcTokenConfig } = useIBCTokenContext();
-
-    const [isInit, setIsInit] = useState(false);
 
     const historyVolume = useMemo(() => {
         if (storageHistoryVolume === undefined) return null;
@@ -89,34 +88,28 @@ const Wallet = () => {
         }
     };
 
-    const refreshStates = async () => {
-        try {
-            await Promise.all([getStakingState(), handleHisotyPolling(), getIBCTokenList()]);
-            setIbcTokenConfig(IBC_CONFIG);
-            CommonActions.handleDataLoadStatus(0);
-        } catch (error) {
-            CommonActions.handleDataLoadStatus(dataLoadStatus + 1);
-            console.log(error);
-            throw error;
-        }
-    };
+    const refreshStates = () =>
+        singleFlight(JSON.stringify(['wallet', network, walletAddress]), async () => {
+            try {
+                await Promise.all([getStakingState(), handleHisotyPolling(), getIBCTokenList()]);
+                setIbcTokenConfig(IBC_CONFIG);
+                CommonActions.handleDataLoadStatus(0);
+            } catch (error) {
+                CommonActions.handleDataLoadStatus(dataLoadStatus + 1);
+                console.log(error);
+                throw error;
+            }
+        });
 
-    useInterval(
-        () => {
-            void refreshStates().catch(console.error);
-        },
-        dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
-        true
-    );
+    const eligible = isFocused && appState === 'active' && connect && !lockStation && !isNetworkChanged;
+    const refreshRef = useRef(refreshStates);
+    refreshRef.current = refreshStates;
+
+    useInterval(() => refreshStates().catch(console.error), eligible && dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null, true);
 
     useEffect(() => {
-        if (isFocused) {
-            void refreshStates().catch(console.error);
-            if (isInit === false) {
-                setIsInit(true);
-            }
-        }
-    }, [isFocused]);
+        if (eligible) void refreshRef.current().catch(console.error);
+    }, [eligible, network, walletAddress]);
 
     return (
         <View style={styles.container}>

@@ -83,13 +83,7 @@ const Proposal = ({ proposalId }: IProps) => {
 
     const isAppActive = appState === 'active';
 
-    useInterval(
-        () => {
-            refreshStates();
-        },
-        isAppActive && dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
-        true
-    );
+    useInterval(refreshStates, isAppActive && dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null, true);
 
     useEffect(() => {
         if (isFocused && isAppActive) {

@@ -148,29 +148,39 @@ export const usePrevious = <T,>(value: T) => {
     return ref.current;
 };
 
-export const useInterval = (callback: () => void, delay: number | null, startAfterDelayed: boolean = false) => {
-    const savedCallback = useRef<() => void>(callback);
+export const useInterval = (callback: () => void | Promise<void>, delay: number | null, startAfterDelayed: boolean = false) => {
+    const savedCallback = useRef<() => void | Promise<void>>(callback);
 
     useEffect(() => {
         savedCallback.current = callback;
     }, [callback]);
 
     useEffect(() => {
-        let delayed = startAfterDelayed ? 0 : 1;
+        if (delay === null) return;
+
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const schedule = () => {
+            if (!cancelled) timer = setTimeout(tick, delay);
+        };
         function tick() {
-            if (delayed >= 1) {
-                if (savedCallback.current) savedCallback.current();
+            try {
+                const result = savedCallback.current();
+                if (result) {
+                    void result.catch(() => {}).finally(schedule);
+                } else {
+                    schedule();
+                }
+            } catch {
+                schedule();
             }
-            delayed = delayed + 1;
         }
 
-        if (delay !== null) {
-            tick();
-            const id = setInterval(tick, delay);
-            return () => {
-                delayed = 0;
-                clearInterval(id);
-            };
-        }
+        if (startAfterDelayed) schedule();
+        else tick();
+        return () => {
+            cancelled = true;
+            if (timer !== undefined) clearTimeout(timer);
+        };
     }, [delay, startAfterDelayed]);
 };

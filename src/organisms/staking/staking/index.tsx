@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { DATA_RELOAD_INTERVAL, TRANSACTION_TYPE } from '@/constants/common';
 import { BgColor, BoxColor } from '@/constants/theme';
 import { Screens, StackParamList } from '@/navigators/appRoutes';
 import { CommonActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
+import { singleFlight } from '@/util/readRetry';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { StyleSheet, View } from 'react-native';
@@ -25,7 +26,8 @@ const Staking = () => {
 
     const { name: walletName, address: walletAddress } = useAppSelector((state) => state.wallet);
     const { stakingReward: stakingRewardState } = useAppSelector((state) => state.staking);
-    const { isNetworkChanged, dataLoadStatus, connect } = useAppSelector((state) => state.common);
+    const { isNetworkChanged, dataLoadStatus, connect, appState, lockStation } = useAppSelector((state) => state.common);
+    const { network } = useAppSelector((state) => state.storage);
 
     const { stakingState, getStakingState } = useStakingData();
     const { stakingGrantActivation, handleStakingGrantActivationState } = useDelegationData();
@@ -41,18 +43,17 @@ const Staking = () => {
         handleStakingReward();
     }, [stakingRewardState]);
 
-    const refreshStates = useCallback(async () => {
-        if (isListRefresh === false && isNetworkChanged === false) {
+    const refreshStates = () =>
+        singleFlight(JSON.stringify(['staking', network, walletAddress]), async () => {
             try {
                 await Promise.all([getStakingState(), handleStakingGrantActivationState()]);
-                handleIsRefresh(true);
+                setIsListRefresh(true);
                 CommonActions.handleDataLoadStatus(0);
             } catch (error) {
                 CommonActions.handleDataLoadStatus(dataLoadStatus + 1);
                 console.log(error);
             }
-        }
-    }, [isListRefresh, isNetworkChanged]);
+        });
 
     const handleWithdrawAll = (password: string, gas: number) => {
         const transactionState = {
@@ -81,19 +82,15 @@ const Staking = () => {
         [isListRefresh]
     );
 
-    useInterval(
-        () => {
-            refreshStates();
-        },
-        dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
-        true
-    );
+    const eligible = isFocused && appState === 'active' && connect && !lockStation && !isNetworkChanged;
+    const refreshRef = useRef(refreshStates);
+    refreshRef.current = refreshStates;
+
+    useInterval(refreshStates, eligible && dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null, true);
 
     useEffect(() => {
-        if (isFocused) {
-            refreshStates();
-        }
-    }, [isFocused]);
+        if (eligible) void refreshRef.current();
+    }, [eligible, network, walletAddress]);
 
     return (
         <View style={styles.container}>

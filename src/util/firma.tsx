@@ -14,6 +14,8 @@ import { MsgBeginRedelegate } from 'cosmjs-types/cosmos/staking/v1beta1/tx';
 import { IRedelegationInfo, IStakingState, IUndelegationInfo } from '@/hooks/staking/hooks';
 
 import { compareBigIntDesc, convertAmountByDecimalToTx, convertNumber, convertToFctNumber } from './common';
+import { readQueue } from './readQueue';
+import { fetchSafeNftMetadata } from './safeMetadata';
 import { getDecryptPassword, getRecoverValue } from './wallet';
 
 export interface IWallet {
@@ -1052,12 +1054,7 @@ export const getCW721ContractInfo = async (contract: string) => {
 export const getCW721TotalNFTs = async (contract: string) => {
     try {
         const totalSupply = await getFirmaSDK().Cw721.getTotalNfts(contract);
-        const totalNFTIds = await getFirmaSDK().Cw721.getAllNftIdList(contract);
-
-        return {
-            totalSupply,
-            totalNFTIds
-        };
+        return { totalSupply };
     } catch (error) {
         console.log(error);
         throw error;
@@ -1066,9 +1063,8 @@ export const getCW721TotalNFTs = async (contract: string) => {
 
 export const getCW721NFTImage = async ({ contractAddress, tokenId }: { contractAddress: string; tokenId: string }) => {
     try {
-        const tokenURI = await firmaSDK.Cw721.getNftTokenUri(contractAddress, tokenId);
-        const response = await fetch(tokenURI);
-        const metadata = await response.json();
+        const tokenURI = await readQueue(() => firmaSDK.Cw721.getNftTokenUri(contractAddress, tokenId));
+        const metadata = await fetchSafeNftMetadata(tokenURI);
         const imageURI = metadata.imageURI || '';
 
         return imageURI;

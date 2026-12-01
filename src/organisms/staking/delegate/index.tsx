@@ -318,13 +318,7 @@ const Delegate = ({ type, operatorAddress }: IProps) => {
         }
     }, [type, redelegateStep, hasCurrentSourceRestake, hasCurrentDestinationRestake]);
 
-    useInterval(
-        () => {
-            refreshStates();
-        },
-        dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
-        true
-    );
+    useInterval(refreshStates, dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null, true);
 
     useEffect(() => {
         if (isFocused) {

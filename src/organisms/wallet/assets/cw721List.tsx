@@ -21,7 +21,8 @@ import { StorageActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
 import { ICWContractsState } from '@/redux/types';
 import { easeInAndOutCustomAnim, fadeIn, fadeOut } from '@/util/animation';
-import { getCW721NFTImage } from '@/util/firma';
+import { getCW721NftIdList, getCW721NFTImage } from '@/util/firma';
+import { readQueue } from '@/util/readQueue';
 import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
@@ -66,16 +67,18 @@ const CW721Item = ({
     const drag = useReorderableDrag();
     const navigation: ScreenNavgationProps = useNavigation();
     const { cw721Thumbnail, handleCw721Thumbnail, queryKey } = useCWContext();
+    const { address: owner } = useAppSelector((state) => state.wallet);
 
     const handleThumbnail = async (item: ICW721ContractState) => {
         try {
-            const { totalNFTIds, address: contract } = item;
+            const { address: contract } = item;
 
             if (cw721Thumbnail[contract] && cw721Thumbnail[contract].length > 0) {
                 return cw721Thumbnail[contract];
             }
 
             const images = [];
+            const totalNFTIds = await readQueue(() => getCW721NftIdList(contract, owner, '0'));
 
             if (totalNFTIds.length > 0) {
                 for (let i = 0; i < Math.min(3, totalNFTIds.length); i++) {
