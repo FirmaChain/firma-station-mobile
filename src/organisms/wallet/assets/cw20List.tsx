@@ -376,18 +376,6 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: TextColor
     },
-    nftsCountBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        height: 30
-    },
-    thumbnailWrap: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        paddingHorizontal: 4
-    },
     thumbnail: {
         width: 30,
         height: 30,

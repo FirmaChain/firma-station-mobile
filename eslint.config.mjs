@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default [
     {
-        ignores: ['node_modules/**', 'android/**', 'ios/**', 'build/**', 'dist/**']
+        ignores: ['node_modules/**', 'android/**', 'ios/**', 'build/**', 'dist/**', '**/vendor/**']
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,
@@ -42,7 +42,7 @@ export default [
 
             // React Hooks
             'react-hooks/rules-of-hooks': 'error',
-            'react-hooks/exhaustive-deps': 'off', // Disabled for ESLint 9 compatibility
+            'react-hooks/exhaustive-deps': 'off',
 
             // React
             'react/react-in-jsx-scope': 'off',
@@ -64,5 +64,19 @@ export default [
         settings: {
             react: { version: 'detect' }
         }
+    },
+    {
+        // Expand this staged rollout as hooks are audited. Stabilize callbacks and
+        // verify cleanup and request invalidation before changing dependencies.
+        files: [
+            'src/hooks/common/hooks.tsx',
+            'src/hooks/wallet/hooks.tsx',
+            'src/hooks/assets/hooks.tsx',
+            'src/context/cwContext.tsx',
+            'src/organisms/home/index.tsx',
+            'src/organisms/wallet/assets/index.tsx',
+            'src/organisms/wallet/wallet/index.tsx'
+        ],
+        rules: { 'react-hooks/exhaustive-deps': 'warn' }
     }
 ];

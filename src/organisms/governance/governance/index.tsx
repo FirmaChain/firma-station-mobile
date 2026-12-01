@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DATA_RELOAD_INTERVAL, PROPOSAL_NOT_REGISTERED } from '@/constants/common';
 import { BgColor, TextDarkGrayColor } from '@/constants/theme';
 import { Screens, StackParamList } from '@/navigators/appRoutes';
@@ -20,8 +20,9 @@ const Governance = () => {
     const navigation: ScreenNavgationProps = useNavigation();
     const isFocused = useIsFocused();
 
-    const { dataLoadStatus, isNetworkChanged, connect, appState } = useAppSelector((state) => state.common);
+    const { dataLoadStatus, isNetworkChanged, connect, appState, scrollToTop } = useAppSelector((state) => state.common);
     const { contentVolume } = useAppSelector((state) => state.storage);
+    const flatListRef = useRef<FlatList<IProposalItemState>>(null);
 
     const { governanceState, handleGovernanceListPolling } = useGovernanceList();
     const [refreshing, setRefreshing] = useState(false);
@@ -72,6 +73,13 @@ const Governance = () => {
         }
     }, [isFocused, isNetworkChanged, isAppActive, refreshStates]);
 
+    useEffect(() => {
+        if (isFocused && scrollToTop) {
+            flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+            CommonActions.handleScrollToTop(false);
+        }
+    }, [isFocused, scrollToTop]);
+
     const listData = governanceState.list;
     const isListReady = proposalVolumes !== null;
     const isEmptyState = isListReady && proposalVolumes === 0;
@@ -107,6 +115,7 @@ const Governance = () => {
         <View style={styles.container}>
             {connect && isNetworkChanged === false && isListReady && (
                 <FlatList
+                    ref={flatListRef}
                     data={isLoadingList ? [] : listData}
                     keyExtractor={keyExtractor}
                     renderItem={renderItem}

@@ -25,3 +25,13 @@
 
 - `tsc --noEmit` and application ESLint pass with 0 errors.
 - CI test suite runs and passes on all regression cases.
+
+## Implementation Summary
+
+- **Vendor exclusion.** `eslint.config.mjs` ignores `**/vendor/**` (along with `node_modules`, `android`, `ios`, `build`, and `dist`) so legacy decryption code is outside lint and is not rewritten by `eslint --fix`.
+- **Staged `exhaustive-deps`.** `react-hooks/exhaustive-deps` stays off globally. It is `warn` only for the audited set: `src/hooks/common/hooks.tsx`, `src/hooks/wallet/hooks.tsx`, `src/hooks/assets/hooks.tsx`, `src/context/cwContext.tsx`, `src/organisms/home/index.tsx`, `src/organisms/wallet/assets/index.tsx`, and `src/organisms/wallet/wallet/index.tsx`.
+- **Application lint errors.** 68 application ESLint errors were fixed. The warning baseline gate requires zero remaining errors.
+- **Warning baseline.** `scripts/check-lint-baseline.mjs` (`yarn lint:check`) runs ESLint with JSON output and fails on any error, or when a `file::rule` warning count exceeds `scripts/lint-warning-baseline.json`.
+- **Package scripts.** `typecheck` (`tsc --noEmit`), `lint`, `lint:fix`, `lint:check`, and `test` (`node --test __tests__/*.test.mjs`).
+- **CI.** Intentionally omitted (this repository does not use GitHub Actions CI; validation runs locally via `package.json` scripts).
+- **PR 2 regression test scope.** Notification title/body string normalization; amount boundary values; keystore v1 to v2 migration and failure rollback, using existing ciphertext vectors without weakening the KDF or changing legacy decryption behavior.

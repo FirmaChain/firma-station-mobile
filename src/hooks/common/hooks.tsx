@@ -15,12 +15,6 @@ interface IWalletJSONProps {
     timestamp: string;
 }
 
-interface IProposalJSONProps {
-    ignoreProposalAddressList: string[];
-    ignoreProposalIdList: number[];
-    timestamp: string;
-}
-
 export const useWalletJSON = () => {
     const { network } = useAppSelector((state) => state.storage);
 

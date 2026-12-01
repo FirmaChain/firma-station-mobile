@@ -8,7 +8,9 @@
     "start": "react-native start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "lint:check": "eslint . --max-warnings 0",
+    "lint:check": "node scripts/check-lint-baseline.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test __tests__/*.test.mjs",
     "prettier": "prettier --write .",
     "prettier:check": "prettier --check .",
     "format": "prettier --write . && eslint . --fix"

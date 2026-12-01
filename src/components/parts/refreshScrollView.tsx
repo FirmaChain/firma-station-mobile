@@ -46,7 +46,7 @@ const RefreshScrollView = ({
         return () => { mounted.current = false; };
     }, []);
 
-    const [activeButton, setActiveButton] = useState(false);
+    const [activeButton] = useState(false);
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
     const onRefresh = async () => {
