@@ -52,12 +52,19 @@ target 'firma_station_mobile' do
 
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |build_config|
+        # Align pod deployment targets to the app floor (15.5) to avoid Xcode
+        # warnings/errors from pods declaring older minimums. Remove only if all
+        # pods declare >= 15.5 natively.
         deployment_target = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
         deployment_target = deployment_target.to_s.strip
         if deployment_target.empty? || Gem::Version.new(deployment_target) < Gem::Version.new('15.5')
           build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
         end
 
+        # Workaround for Xcode/Clang consteval failures when fmt is compiled from
+        # source (e.g. with prebuilt ReactNativeDependencies disabled). On RN 0.88+
+        # default prebuilt builds, fmt is a facade pod and this block is a no-op;
+        # safe to remove once source-build fmt compatibility is verified on clean CI.
         if target.name == 'fmt'
           build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'gnu++17'
 
