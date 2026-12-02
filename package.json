@@ -20,7 +20,7 @@
     "@d11/react-native-fast-image": "^8.13.0",
     "@firmachain/firma-js": "^0.4.3",
     "@notifee/react-native": "^9.1.8",
-    "@react-native-async-storage/async-storage": "^2.2.0",
+    "@react-native-async-storage/async-storage": "^3.1.1",
     "@react-native-clipboard/clipboard": "^1.17.1",
     "@react-native-community/netinfo": "^11.4.1",
     "@react-native-firebase/app": "24.0.0",
