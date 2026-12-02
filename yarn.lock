@@ -3920,13 +3920,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sbaiahmed1/react-native-biometrics@npm:^0.12.2":
-  version: 0.12.2
-  resolution: "@sbaiahmed1/react-native-biometrics@npm:0.12.2"
+"@sbaiahmed1/react-native-biometrics@npm:^0.17.1":
+  version: 0.17.1
+  resolution: "@sbaiahmed1/react-native-biometrics@npm:0.17.1"
   peerDependencies:
+    expo: ">=52.0.0"
     react: "*"
     react-native: "*"
-  checksum: 10c0/616541fdd4032e8354ee10fb7cdfb53abea12792d326404fde2c58f3ea8f8e5da3866f3a4a65bdec77c4ea4e32d9663ceada1967c604497fc3c4fee1851a52cc
+  peerDependenciesMeta:
+    expo:
+      optional: true
+  checksum: 10c0/eccb8a8272d6ca3e932ef0aa14ed29b28dd55d38ecab79905fae38ae5d78b444481eab7fc62d13879ac1a033d75ab8b632beed8fcc7b1e16f296e7c94496ba52
   languageName: node
   linkType: hard
 
@@ -6897,7 +6901,7 @@ __metadata:
     "@react-navigation/native": "npm:^7.5.2"
     "@react-navigation/stack": "npm:^7.12.2"
     "@reduxjs/toolkit": "npm:^2.16.0"
-    "@sbaiahmed1/react-native-biometrics": "npm:^0.12.2"
+    "@sbaiahmed1/react-native-biometrics": "npm:^0.17.1"
     "@types/react": "npm:19.3.3"
     babel-plugin-module-resolver: "npm:^5.0.2"
     dayjs: "npm:^1.11.23"
@@ -6908,7 +6912,7 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^7.0.1"
     eslint-plugin-react-native: "npm:^5.0.0"
     globals: "npm:^16.5.0"
-    jail-monkey: "npm:^2.8.4"
+    jail-monkey: "npm:^3.0.0"
     ky: "npm:^2.2.0"
     prettier: "npm:^3.10.1"
     react: "npm:19.3.1"
@@ -6918,7 +6922,7 @@ __metadata:
     react-native-device-info: "npm:^14.1.1"
     react-native-gesture-handler: "npm:2.33.1"
     react-native-get-random-values: "npm:2.0.0"
-    react-native-keychain: "npm:^10.0.0"
+    react-native-keychain: "npm:^11.0.0"
     react-native-markdown-display: "npm:^7.0.2"
     react-native-nitro-image: "npm:0.15.2"
     react-native-nitro-modules: "npm:0.37.2"
@@ -8024,10 +8028,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jail-monkey@npm:^2.8.4":
-  version: 2.8.4
-  resolution: "jail-monkey@npm:2.8.4"
-  checksum: 10c0/105bb7a54c00475fad0e3137546237ee7ab241ce1787307c8658546929b76a84bc774331c23a5a9c1e24c1f269a9e6ea81a8e7964f7ade7fb9911c8dd9e5ebab
+"jail-monkey@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "jail-monkey@npm:3.0.0"
+  checksum: 10c0/53a9999914d147ef2532cf5154e481bb0614d5f50d8ba522aebefa0904ff41a9062ae10a8b84101a24eae909d259ec3d6eb5ec53418426a62bd5ee6716a30019
   languageName: node
   linkType: hard
 
@@ -9950,10 +9954,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-keychain@npm:^10.0.0":
-  version: 10.0.0
-  resolution: "react-native-keychain@npm:10.0.0"
-  checksum: 10c0/a632ad27e58264506d2b373d329a867f042fb014e8a78db3a63031e953d61b5c98066eed1be238ee6c186d3f213d0efaa2a26526fb3a1d36a624c4460e982230
+"react-native-keychain@npm:^11.0.0":
+  version: 11.0.0
+  resolution: "react-native-keychain@npm:11.0.0"
+  peerDependencies:
+    react: ">=19.1.1"
+    react-native: ">=0.82.0"
+  checksum: 10c0/6646589898c95324c6c25682f677ad6da83c09a2c8c3f538985a3cb62ba03f40efc67e6287b8c94384de774ffe56e30b8241c20ae144b982044c6b65f65bc0ab
   languageName: node
   linkType: hard
 

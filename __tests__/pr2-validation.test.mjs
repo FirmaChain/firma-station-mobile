@@ -85,7 +85,7 @@ const keychain = {
         if (failure?.mode === 'throw') throw new Error(`remove failed: ${server}`);
         return keychainState.entries.delete(server);
     },
-    async hasInternetCredentials(server) {
+    async hasInternetCredentials({ server }) {
         await Promise.resolve();
         return keychainState.entries.has(server);
     }
@@ -365,6 +365,18 @@ beforeEach(() => {
     reduxState.calls.length = 0;
     bioState.error = null;
     cryptoState.failRandomBytes = 0;
+});
+
+describe('Keychain v11 credential lookup', () => {
+    it('checks credential presence using server options', async () => {
+        const { hasChain, setChain, removeChain } = loadApp('@/util/secureKeyChain');
+        const server = 'keychain-v11-test';
+        assert.equal(await hasChain(server), false);
+        await setChain(server, 'test-value');
+        assert.equal(await hasChain(server), true);
+        await removeChain(server);
+        assert.equal(await hasChain(server), false);
+    });
 });
 
 describe('notification string normalization', () => {
