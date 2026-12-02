@@ -1615,8 +1615,29 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-netinfo (11.4.1):
+  - react-native-netinfo (12.0.1):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
     - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - Yoga
   - react-native-quick-base64 (3.0.3):
     - hermes-engine
     - RCTRequired
@@ -1712,7 +1733,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - react-native-webview (13.16.0):
+  - react-native-webview (14.0.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2150,7 +2171,7 @@ PODS:
     - ReactNativeDependencies
     - Yoga
   - ReactNativeDependencies (0.88.1)
-  - RNBootSplash (6.3.11):
+  - RNBootSplash (7.4.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2196,7 +2217,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNDeviceInfo (14.1.1):
+  - RNDeviceInfo (15.0.2):
     - React-Core
   - RNFastImage (8.13.0):
     - hermes-engine
@@ -3143,10 +3164,10 @@ SPEC CHECKSUMS:
   React-microtasksnativemodule: 0207d6133274a7cbfc3d0dae326e3055c8cfcf9e
   React-mutationobservernativemodule: b97a67c29f724d18a92379e7390f24350acb433a
   react-native-get-random-values: 40c89d9412420d41cbfa332a774ff4a207283d24
-  react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
+  react-native-netinfo: 687391ecedb199c6d67fbc46c87cbae3277de967
   react-native-quick-base64: b897de56cfad4f3d83f6d542909bcb8fbd674b9d
   react-native-safe-area-context: 56700b839169ce88ffcec68c40447916fe512462
-  react-native-webview: a612e9e783eb41035915897e02d196d9aa6d37c3
+  react-native-webview: 3a3d1fd130d39e4dcabeebe89e6b245478ee177e
   React-NativeModulesApple: 8cfb2f308f48c48068c96b932e7f0e4297c23342
   React-networking: 3325cf73ecbdaacab0da91260b094baf36061a56
   React-oscompat: a776760fdfa152e12114f8c30d833963daac27e1
@@ -3185,9 +3206,9 @@ SPEC CHECKSUMS:
   ReactCommon: b63ce798b898ed77c6cfdeb80b18080161f52ed5
   ReactNativeBiometrics: 124a37f2dbd6bedb7f0ee86a327f5b2a6142d0c0
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
-  RNBootSplash: cf0a56c3053a43c0bca434db417d7faae1a7ab73
+  RNBootSplash: b336d6c16504382d14eb81feb7bab680980717a3
   RNCClipboard: bb66681a9db1a732ea041a46968699bb5e54ae55
-  RNDeviceInfo: bcce8752b5043a623fe3c26789679b473f705d3c
+  RNDeviceInfo: 4c852998208b60dc192ae3529e5867817719ad1e
   RNFastImage: 2aad2bc7fcf6fd99c538d7ec5f862e5b1f5a64e8
   RNFBApp: 139d144e1db173ed5dccafa0d386441973ba88e8
   RNFBMessaging: 298ae61f62d0e4a8a62941f3403b8e16c99bbe34
