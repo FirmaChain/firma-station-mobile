@@ -1724,7 +1724,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@babel/runtime@npm:^7.25.0, @babel/runtime@npm:^7.9.2":
+"@babel/runtime@npm:^7.25.0":
   version: 7.28.4
   resolution: "@babel/runtime@npm:7.28.4"
   checksum: 10c0/792ce7af9750fb9b93879cc9d1db175701c4689da890e6ced242ea0207c9da411ccf16dc04e689cc01158b28d7898c40d75598f4559109f761c12ce01e959bf7
@@ -3286,9 +3286,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native-clipboard/clipboard@npm:^1.16.3":
-  version: 1.16.3
-  resolution: "@react-native-clipboard/clipboard@npm:1.16.3"
+"@react-native-clipboard/clipboard@npm:^1.17.1":
+  version: 1.17.2
+  resolution: "@react-native-clipboard/clipboard@npm:1.17.2"
   peerDependencies:
     react: ">= 16.9.0"
     react-native: ">= 0.61.5"
@@ -3299,7 +3299,7 @@ __metadata:
       optional: true
     react-native-windows:
       optional: true
-  checksum: 10c0/4e6478a3dfc8862f93dd47790d1357082966c59bc6624f58a2281f3de4e7dfd57a4655e16f6c0310e46924eac654558b88fb726187c19ed3fc47c67235a1ae07
+  checksum: 10c0/403e3af714007cad22e224e1f237185fef357e999098b62e42f3af311f9a077d0ebfd53e7dbd19baecd095d9f6cf2f281c0a0ed8a3b44263cd5afcaaa5b7d0cc
   languageName: node
   linkType: hard
 
@@ -3894,25 +3894,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@reduxjs/toolkit@npm:^2.10.1":
-  version: 2.11.2
-  resolution: "@reduxjs/toolkit@npm:2.11.2"
+"@reduxjs/toolkit@npm:^2.16.0":
+  version: 2.16.0
+  resolution: "@reduxjs/toolkit@npm:2.16.0"
   dependencies:
     "@standard-schema/spec": "npm:^1.0.0"
     "@standard-schema/utils": "npm:^0.3.0"
-    immer: "npm:^11.0.0"
+    immer: "npm:^11.2.14"
     redux: "npm:^5.0.1"
     redux-thunk: "npm:^3.1.0"
     reselect: "npm:^5.1.0"
   peerDependencies:
+    "@types/react": "*"
     react: ^16.9.0 || ^17.0.0 || ^18 || ^19
     react-redux: ^7.2.1 || ^8.1.3 || ^9.0.0
   peerDependenciesMeta:
+    "@types/react":
+      optional: true
     react:
       optional: true
     react-redux:
       optional: true
-  checksum: 10c0/4d388b96dc4b12a577af23607c252b3647c1b3b5136dbb0212e1dbbef9bb309e93d3ba6a95795ee165e87e4286453025cd67a98b5b3bb6d244b93ea487dd1ac0
+  checksum: 10c0/17b410048ffd4c84ff20639512e701d6cc8e9f5e9d7637411c8d1f2d24918a82c0f01ebb6697edcd704b1a143fdd1073d41635b42c22fe5c2022ddbba841de3b
   languageName: node
   linkType: hard
 
@@ -4160,17 +4163,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/hoist-non-react-statics@npm:^3.3.0":
-  version: 3.3.7
-  resolution: "@types/hoist-non-react-statics@npm:3.3.7"
-  dependencies:
-    hoist-non-react-statics: "npm:^3.3.0"
-  peerDependencies:
-    "@types/react": "*"
-  checksum: 10c0/ed8f4e88338f7d021d0f956adf6089d2a12b2e254a03c05292324f2e986d2376eb9efdb8a4f04596823e8fca88c9d06361d20dab4a2a00dc935fb36ac911de55
-  languageName: node
-  linkType: hard
-
 "@types/istanbul-lib-coverage@npm:*, @types/istanbul-lib-coverage@npm:^2.0.0":
   version: 2.0.6
   resolution: "@types/istanbul-lib-coverage@npm:2.0.6"
@@ -4228,18 +4220,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-redux@npm:^7.1.34":
-  version: 7.1.34
-  resolution: "@types/react-redux@npm:7.1.34"
-  dependencies:
-    "@types/hoist-non-react-statics": "npm:^3.3.0"
-    "@types/react": "npm:*"
-    hoist-non-react-statics: "npm:^3.3.0"
-    redux: "npm:^4.0.0"
-  checksum: 10c0/6750964ec656eb6973b0e4fda787549aee5dbc266a0f0e78fc9efb417b4965c0b060d10b99a7b7fa0c8812b8a0a07d97a1ef46d094bf64fee07144e8bbad781a
-  languageName: node
-  linkType: hard
-
 "@types/react-test-renderer@npm:^19.1.0":
   version: 19.3.1
   resolution: "@types/react-test-renderer@npm:19.3.1"
@@ -4249,12 +4229,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:*, @types/react@npm:19.2.7":
+"@types/react@npm:*":
   version: 19.2.7
   resolution: "@types/react@npm:19.2.7"
   dependencies:
     csstype: "npm:^3.2.2"
   checksum: 10c0/a7b75f1f9fcb34badd6f84098be5e35a0aeca614bc91f93d2698664c0b2ba5ad128422bd470ada598238cebe4f9e604a752aead7dc6f5a92261d0c7f9b27cfd1
+  languageName: node
+  linkType: hard
+
+"@types/react@npm:19.3.3":
+  version: 19.3.3
+  resolution: "@types/react@npm:19.3.3"
+  dependencies:
+    csstype: "npm:^3.2.2"
+  checksum: 10c0/b435951e715578f769df747431bcdd95e07b93238008365622b76d46e3ec76235c869d3007b2ea9063c30f05c35dc3baa2d9833bf09c3faf1e548f0e028f79ec
   languageName: node
   linkType: hard
 
@@ -5014,13 +5003,6 @@ __metadata:
   dependencies:
     bare-path: "npm:^3.0.0"
   checksum: 10c0/4fd0046314390a54404519d9db20e130ab3a341ef638d040f9603ae3fa0a1d84f6970357d21c8fc64e6163d1f61fd212cb1cfa4cb537dfead99fb06e3c030b15
-  languageName: node
-  linkType: hard
-
-"base-64@npm:^0.1.0":
-  version: 0.1.0
-  resolution: "base-64@npm:0.1.0"
-  checksum: 10c0/fe0dcf076e823f04db7ee9b02495be08a91c445fbc6db03cb9913be9680e2fcc0af8b74459041fe08ad16800b1f65a549501d8f08696a8a6d32880789b7de69d
   languageName: node
   linkType: hard
 
@@ -5795,10 +5777,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dayjs@npm:^1.11.20":
-  version: 1.11.20
-  resolution: "dayjs@npm:1.11.20"
-  checksum: 10c0/8af525e2aa100c8db9923d706c42b2b2d30579faf89456619413a5c10916efc92c2b166e193c27c02eb3174b30aa440ee1e7b72b0a2876b3da651d204db848a0
+"dayjs@npm:^1.11.23":
+  version: 1.11.23
+  resolution: "dayjs@npm:1.11.23"
+  checksum: 10c0/69ab04bf19c676e44ab50cc2fca223d265f3dafd107151ef3b0f3ad74d360c37caa602abe62f87cb25d90bd9f6bee003698af47df5b0dbf10a998b7b5f3bb3f1
   languageName: node
   linkType: hard
 
@@ -6288,15 +6270,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"es-toolkit@npm:^1.46.1":
-  version: 1.46.1
-  resolution: "es-toolkit@npm:1.46.1"
+"es-toolkit@npm:^1.53.2":
+  version: 1.53.2
+  resolution: "es-toolkit@npm:1.53.2"
   dependenciesMeta:
-    "@trivago/prettier-plugin-sort-imports@4.3.0":
+    vitepress-plugin-sandpack@1.1.4:
       unplugged: true
-    prettier-plugin-sort-re-exports@0.0.1:
-      unplugged: true
-  checksum: 10c0/6a4c3dd0ddc2138fa13d983d93ebaf8061759c52c2cf7c3101315139fc1fca826d253daa67fe85ad880c03cc4c092bd53a83a7cbf58b4721c251479122ba5303
+  checksum: 10c0/5b0cad13f54e010d84fabd74dbc016a3db09cd9d3992bd97bc06fe54568af439333a61692e68494751c71fd2f453f882711cceb9c61239658a231f013882452a
   languageName: node
   linkType: hard
 
@@ -6901,7 +6881,7 @@ __metadata:
     "@ianvs/prettier-plugin-sort-imports": "npm:^4.7.0"
     "@notifee/react-native": "npm:^9.1.8"
     "@react-native-async-storage/async-storage": "npm:^2.2.0"
-    "@react-native-clipboard/clipboard": "npm:^1.16.3"
+    "@react-native-clipboard/clipboard": "npm:^1.17.1"
     "@react-native-community/cli": "npm:20.2.0"
     "@react-native-community/cli-platform-android": "npm:20.2.0"
     "@react-native-community/cli-platform-ios": "npm:20.2.0"
@@ -6915,13 +6895,12 @@ __metadata:
     "@react-navigation/bottom-tabs": "npm:^7.22.0"
     "@react-navigation/native": "npm:^7.5.2"
     "@react-navigation/stack": "npm:^7.12.2"
-    "@reduxjs/toolkit": "npm:^2.10.1"
+    "@reduxjs/toolkit": "npm:^2.16.0"
     "@sbaiahmed1/react-native-biometrics": "npm:^0.12.2"
-    "@types/react": "npm:19.2.7"
-    "@types/react-redux": "npm:^7.1.34"
+    "@types/react": "npm:19.3.3"
     babel-plugin-module-resolver: "npm:^5.0.2"
-    dayjs: "npm:^1.11.20"
-    es-toolkit: "npm:^1.46.1"
+    dayjs: "npm:^1.11.23"
+    es-toolkit: "npm:^1.53.2"
     eslint: "npm:^9.39.1"
     eslint-config-prettier: "npm:^10.1.8"
     eslint-plugin-react: "npm:^7.37.5"
@@ -6929,36 +6908,35 @@ __metadata:
     eslint-plugin-react-native: "npm:^5.0.0"
     globals: "npm:^16.5.0"
     jail-monkey: "npm:^2.8.4"
-    ky: "npm:^2.0.2"
-    prettier: "npm:^3.6.2"
-    react: "npm:19.3.0"
+    ky: "npm:^2.2.0"
+    prettier: "npm:^3.10.1"
+    react: "npm:19.3.1"
     react-content-loader: "npm:^7.1.1"
     react-native: "npm:0.88.1"
     react-native-bootsplash: "npm:^6.3.11"
     react-native-device-info: "npm:^14.1.1"
-    react-native-fs: "npm:^2.20.0"
     react-native-gesture-handler: "npm:2.33.1"
     react-native-get-random-values: "npm:2.0.0"
     react-native-keychain: "npm:^10.0.0"
     react-native-markdown-display: "npm:^7.0.2"
     react-native-nitro-image: "npm:0.15.2"
     react-native-nitro-modules: "npm:0.37.2"
-    react-native-permissions: "npm:^5.4.4"
-    react-native-qrcode-svg: "npm:^6.3.20"
-    react-native-quick-base64: "npm:3.0.2"
+    react-native-permissions: "npm:^5.7.0"
+    react-native-qrcode-svg: "npm:^6.3.56"
+    react-native-quick-base64: "npm:3.0.3"
     react-native-quick-crypto: "npm:1.1.10"
     react-native-reanimated: "npm:4.8.0"
     react-native-reorderable-list: "npm:0.18.3"
     react-native-safe-area-context: "npm:5.11.1"
     react-native-screens: "npm:4.30.1"
-    react-native-svg: "npm:15.16.1"
+    react-native-svg: "npm:15.16.2"
     react-native-svg-transformer: "npm:^1.5.3"
-    react-native-toast-message: "npm:^2.3.3"
-    react-native-vision-camera: "npm:5.2.4"
-    react-native-vision-camera-barcode-scanner: "npm:5.2.4"
+    react-native-toast-message: "npm:^2.5.2"
+    react-native-vision-camera: "npm:5.2.5"
+    react-native-vision-camera-barcode-scanner: "npm:5.2.5"
     react-native-webview: "npm:^13.16.0"
     react-native-worklets: "npm:0.14.0"
-    react-redux: "npm:^9.2.0"
+    react-redux: "npm:^9.3.1"
     redux: "npm:5.0.1"
     redux-persist: "npm:^6.0.0"
     rxjs: "npm:^7.8.2"
@@ -7575,10 +7553,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"immer@npm:^11.0.0":
-  version: 11.1.0
-  resolution: "immer@npm:11.1.0"
-  checksum: 10c0/cc1f14037534802a662f0113d80b4695685d789b84ab4a56a241a384df32f57f12332d1643fa3b3cc7a2504b076efb07aead08732796c8e019569d95b8b7f1cd
+"immer@npm:^11.2.14":
+  version: 11.2.14
+  resolution: "immer@npm:11.2.14"
+  checksum: 10c0/c9db7a7662ae3843f6b494783496b1d1888c3865c74773ce3f9f8a84a56a322b9b1539ffd99e647c9be64d0801f01c00226bc8118a31b336b43710c4e41b2751
   languageName: node
   linkType: hard
 
@@ -8236,10 +8214,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ky@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "ky@npm:2.0.2"
-  checksum: 10c0/5bac227454193003c819eed5a26b30ae9ac639648be2944547f1aad204a470261ae2a8f7537dac0fd4a6433264bb8f1081b25411bfb49ef5d05a0e21d18b2ab9
+"ky@npm:^2.2.0":
+  version: 2.2.0
+  resolution: "ky@npm:2.2.0"
+  checksum: 10c0/084eebe1d6cc715ac675cf6c2395827447a780ddf610cec32ae5381abc35b48aba75f7f3ad081673905e17355a45d6c0e011f777699becd86377a03bad65fc83
   languageName: node
   linkType: hard
 
@@ -9623,7 +9601,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier@npm:^3.5.3, prettier@npm:^3.6.2":
+"prettier@npm:^3.10.1":
+  version: 3.10.1
+  resolution: "prettier@npm:3.10.1"
+  bin:
+    prettier: bin/prettier.cjs
+  checksum: 10c0/e8c03ea575a30e15afa75a3700e94609050502980d7c906374aea4cf623eef4dce0816100126207e675cc1ed54b7dfce60f02dbee8d61ec27dc69ce5df6c3723
+  languageName: node
+  linkType: hard
+
+"prettier@npm:^3.5.3":
   version: 3.7.4
   resolution: "prettier@npm:3.7.4"
   bin:
@@ -9925,22 +9912,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-fs@npm:^2.20.0":
-  version: 2.20.0
-  resolution: "react-native-fs@npm:2.20.0"
-  dependencies:
-    base-64: "npm:^0.1.0"
-    utf8: "npm:^3.0.0"
-  peerDependencies:
-    react-native: "*"
-    react-native-windows: "*"
-  peerDependenciesMeta:
-    react-native-windows:
-      optional: true
-  checksum: 10c0/3722b5568610cd72f319c90f60ba8b019a005d015f27e49017ddd0ea314d1ea6991f79288c28549fdc2964dc81c0fa24f8a5f87a4a6283c97c6ea88d4caa6851
-  languageName: node
-  linkType: hard
-
 "react-native-gesture-handler@npm:2.33.1":
   version: 2.33.1
   resolution: "react-native-gesture-handler@npm:2.33.1"
@@ -10035,23 +10006,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-permissions@npm:^5.4.4":
-  version: 5.4.4
-  resolution: "react-native-permissions@npm:5.4.4"
+"react-native-permissions@npm:^5.7.0":
+  version: 5.7.0
+  resolution: "react-native-permissions@npm:5.7.0"
   peerDependencies:
-    react: ">=18.1.0"
-    react-native: ">=0.70.0"
-    react-native-windows: ">=0.70.0"
+    react: "*"
+    react-native: "*"
+    react-native-windows: "*"
   peerDependenciesMeta:
     react-native-windows:
       optional: true
-  checksum: 10c0/9a4fa223053db242a66c18303a525e7552e849876e927427485b0e799f46131ccbbd1ad85e6dfac146d12af942a77a95caa8649b9f4ebcfbb7f2ff6dd8fece04
+  checksum: 10c0/3965fad2284645bda667e5dee0dfdd822ee2bc13c81f09dd1437fadd34ab51258aa0d9a309ebd9a1a29c8017163dfd7ad0af70f1857b7270d6bce363b447f844
   languageName: node
   linkType: hard
 
-"react-native-qrcode-svg@npm:^6.3.20":
-  version: 6.3.21
-  resolution: "react-native-qrcode-svg@npm:6.3.21"
+"react-native-qrcode-svg@npm:^6.3.56":
+  version: 6.3.56
+  resolution: "react-native-qrcode-svg@npm:6.3.56"
   dependencies:
     prop-types: "npm:^15.8.0"
     qrcode: "npm:^1.5.4"
@@ -10060,11 +10031,21 @@ __metadata:
     react: "*"
     react-native: ">=0.63.4"
     react-native-svg: ">=14.0.0"
-  checksum: 10c0/2d227996de5d95148146033940a8f16fd9a7f5b72f10b64da5e20738fc139d386469e850b60cb0eec9e8dc54d3cabe32fd99be18685f90f2e1fc406fb9cdd2e2
+  checksum: 10c0/dc0ac14412d2606b7ef88a9f5928307e8eb3540b25498f4ec55be59d0d01f82d22cf8ec0b1ef2a1243e1b7e0c6e805c50109c641c641112911b0118b7ee7a496
   languageName: node
   linkType: hard
 
-"react-native-quick-base64@npm:3.0.2, react-native-quick-base64@npm:^3.0.0":
+"react-native-quick-base64@npm:3.0.3":
+  version: 3.0.3
+  resolution: "react-native-quick-base64@npm:3.0.3"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 10c0/90f0fb209b888e593f4579957d6e269f43e8a6a25c69dae09d7c30b2467d1996bc4ec94c391bc79ac5b922e3e7727bf6a42b6e6314e6cbeba1bbbeab9fcfe04c
+  languageName: node
+  linkType: hard
+
+"react-native-quick-base64@npm:^3.0.0":
   version: 3.0.2
   resolution: "react-native-quick-base64@npm:3.0.2"
   peerDependencies:
@@ -10161,57 +10142,57 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-svg@npm:15.16.1":
-  version: 15.16.1
-  resolution: "react-native-svg@npm:15.16.1"
+"react-native-svg@npm:15.16.2":
+  version: 15.16.2
+  resolution: "react-native-svg@npm:15.16.2"
   dependencies:
     css-select: "npm:^5.1.0"
     css-tree: "npm:^1.1.3"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/0f7bc6e09718dc225c7fd1af94b9aa61d7e29b3f6f1756f96cefb6e19725f0667a5f9274532f8bfe5afc28e7be5bcf45f98b9a73629b649fdbcfced99645094c
+  checksum: 10c0/80ba96d5e4a35ba51cb57b400011b75eaa58df24cdd1868f7350018a7d0de3a518a1ddcbea7ee6756862d0b0145ce6eefae529c8936d89dae970fb0733e9d3d4
   languageName: node
   linkType: hard
 
-"react-native-toast-message@npm:^2.3.3":
-  version: 2.3.3
-  resolution: "react-native-toast-message@npm:2.3.3"
+"react-native-toast-message@npm:^2.5.2":
+  version: 2.5.2
+  resolution: "react-native-toast-message@npm:2.5.2"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/10c7cad8ce287786c555c032f03040ecbaeaa920f44b08161364408ccd18bd0fc3a3e6622f80724ad2c0c7366f667e0d946317045aec08d934ca73358811f782
+  checksum: 10c0/e0f054efe16fb8f41abc937a6e6c66351fec55a11bf93c123c77534ca398c718653b6e46f9d62421c778e7611d68f91ef8fb8fb52afd72023e544b2d2294004e
   languageName: node
   linkType: hard
 
-"react-native-vision-camera-barcode-scanner@npm:5.2.4":
-  version: 5.2.4
-  resolution: "react-native-vision-camera-barcode-scanner@npm:5.2.4"
+"react-native-vision-camera-barcode-scanner@npm:5.2.5":
+  version: 5.2.5
+  resolution: "react-native-vision-camera-barcode-scanner@npm:5.2.5"
   peerDependencies:
     react: "*"
     react-native: "*"
     react-native-nitro-image: "*"
-    react-native-nitro-modules: "*"
+    react-native-nitro-modules: ">=0.37.2"
     react-native-vision-camera: "*"
   peerDependenciesMeta:
     react-native-nitro-modules:
       optional: true
-  checksum: 10c0/5d029641ec6f6523789bb04c1aef96850f27a7495d36d9d887e030a8a5d857dea48eb9922d4862fbdd492244baafb03008a5ba199ffb5c940f7ab0021931f42a
+  checksum: 10c0/87aaf8e6dd46af35d8df15a5a9c09b6b6d882c4740ab4a77b3dd30b356a1b241a1623dc15d0c5065202112c9f54ce86d62e1be3585a8e7146757804ad5329796
   languageName: node
   linkType: hard
 
-"react-native-vision-camera@npm:5.2.4":
-  version: 5.2.4
-  resolution: "react-native-vision-camera@npm:5.2.4"
+"react-native-vision-camera@npm:5.2.5":
+  version: 5.2.5
+  resolution: "react-native-vision-camera@npm:5.2.5"
   peerDependencies:
     react: "*"
     react-native: "*"
     react-native-nitro-image: "*"
-    react-native-nitro-modules: "*"
+    react-native-nitro-modules: ">=0.37.2"
   peerDependenciesMeta:
     react-native-nitro-modules:
       optional: true
-  checksum: 10c0/681f8859bd6242a7c2778bb2022faa1ea6daf3fe6aa1252dd813004628089f601f257dacf6131b362e846ffc17e4c2d89f92d286d5e9823a142b64737000f323
+  checksum: 10c0/b8ac7453b461633184f49dae421b951f39e0d2624f2ae252e2d27f12a08eb47ff36291e49858c1aed198d6741de0c798837bbba5ccb224c994bead0250a18545
   languageName: node
   linkType: hard
 
@@ -10302,9 +10283,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-redux@npm:^9.2.0":
-  version: 9.2.0
-  resolution: "react-redux@npm:9.2.0"
+"react-redux@npm:^9.3.1":
+  version: 9.3.1
+  resolution: "react-redux@npm:9.3.1"
   dependencies:
     "@types/use-sync-external-store": "npm:^0.0.6"
     use-sync-external-store: "npm:^1.4.0"
@@ -10317,7 +10298,7 @@ __metadata:
       optional: true
     redux:
       optional: true
-  checksum: 10c0/00d485f9d9219ca1507b4d30dde5f6ff8fb68ba642458f742e0ec83af052f89e65cd668249b99299e1053cc6ad3d2d8ac6cb89e2f70d2ac5585ae0d7fa0ef259
+  checksum: 10c0/71898ea69fc16447dd0876886ed2572d8f53cf8e92fc96bc477508f686e37f9d8ecfcc6e4e9b8a576c06587c566bd89ce468307e1c32befaddc46acc8d1221b4
   languageName: node
   linkType: hard
 
@@ -10328,10 +10309,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react@npm:19.3.0":
-  version: 19.3.0
-  resolution: "react@npm:19.3.0"
-  checksum: 10c0/dd3099c3c43a7122bc01223bb26b0f8d5ba13cca569af6fb94a005fb54fa73223c9cb203bb226d40cfd49a82cbeef2e36ce84062a3a6d5b9fe8f4437694c7b52
+"react@npm:19.3.1":
+  version: 19.3.1
+  resolution: "react@npm:19.3.1"
+  checksum: 10c0/f0ed036d1223562c09c8347858ca712733ea6e27a30db709ee9c3f3f176d3e9e767afce735d59956addf3d030102e256bba82dea635fc1bdb0e01107e98fef10
   languageName: node
   linkType: hard
 
@@ -10419,15 +10400,6 @@ __metadata:
   version: 5.0.1
   resolution: "redux@npm:5.0.1"
   checksum: 10c0/b10c28357194f38e7d53b760ed5e64faa317cc63de1fb95bc5d9e127fab956392344368c357b8e7a9bedb0c35b111e7efa522210cfdc3b3c75e5074718e9069c
-  languageName: node
-  linkType: hard
-
-"redux@npm:^4.0.0":
-  version: 4.2.1
-  resolution: "redux@npm:4.2.1"
-  dependencies:
-    "@babel/runtime": "npm:^7.9.2"
-  checksum: 10c0/136d98b3d5dbed1cd6279c8c18a6a74c416db98b8a432a46836bdd668475de6279a2d4fd9d1363f63904e00f0678a8a3e7fa532c897163340baf1e71bb42c742
   languageName: node
   linkType: hard
 
@@ -11933,13 +11905,6 @@ __metadata:
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
   checksum: 10c0/6bae7cb778ce611131ec830c4e469fbc2872acefc25d2e4cf1c28b8628690689770742a9f2f0642c95134f9c77041fee60f0352f81ca43f96643b0ed01774726
-  languageName: node
-  linkType: hard
-
-"utf8@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "utf8@npm:3.0.0"
-  checksum: 10c0/675d008bab65fc463ce718d5cae8fd4c063540f269e4f25afebce643098439d53e7164bb1f193e0c3852825c7e3e32fbd8641163d19a618dbb53f1f09acb0d5a
   languageName: node
   linkType: hard
 

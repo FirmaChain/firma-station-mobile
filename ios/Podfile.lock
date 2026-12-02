@@ -1571,7 +1571,7 @@ PODS:
     - Yoga
   - react-native-netinfo (11.4.1):
     - React-Core
-  - react-native-quick-base64 (3.0.2):
+  - react-native-quick-base64 (3.0.3):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2150,7 +2150,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNCClipboard (1.16.3):
+  - RNCClipboard (1.17.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2254,8 +2254,6 @@ PODS:
     - ReactNativeDependencies
     - RNFBApp
     - Yoga
-  - RNFS (2.20.0):
-    - React-Core
   - RNGestureHandler (2.33.1):
     - hermes-engine
     - RCTRequired
@@ -2307,7 +2305,7 @@ PODS:
     - RNNotifee/NotifeeCore (= 9.1.8)
   - RNNotifee/NotifeeCore (9.1.8):
     - React-Core
-  - RNPermissions (5.4.4):
+  - RNPermissions (5.7.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2482,7 +2480,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - RNSVG (15.16.1):
+  - RNSVG (15.16.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2504,9 +2502,9 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
-    - RNSVG/common (= 15.16.1)
+    - RNSVG/common (= 15.16.2)
     - Yoga
-  - RNSVG/common (15.16.1):
+  - RNSVG/common (15.16.2):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2616,7 +2614,7 @@ PODS:
     - SDWebImage/Core (~> 5.17)
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
-  - VisionCamera (5.2.4):
+  - VisionCamera (5.2.5):
     - hermes-engine
     - NitroImage
     - NitroModules
@@ -2642,7 +2640,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - VisionCameraBarcodeScanner (5.2.4):
+  - VisionCameraBarcodeScanner (5.2.5):
     - GoogleMLKit/BarcodeScanning (= 9.0.0)
     - hermes-engine
     - NitroImage
@@ -2777,7 +2775,6 @@ DEPENDENCIES:
   - "RNFastImage (from `../node_modules/@d11/react-native-fast-image`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
-  - RNFS (from `../node_modules/react-native-fs`)
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
   - RNKeychain (from `../node_modules/react-native-keychain`)
   - "RNNotifee (from `../node_modules/@notifee/react-native`)"
@@ -3022,8 +3019,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-firebase/app"
   RNFBMessaging:
     :path: "../node_modules/@react-native-firebase/messaging"
-  RNFS:
-    :path: "../node_modules/react-native-fs"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
   RNKeychain:
@@ -3123,7 +3118,7 @@ SPEC CHECKSUMS:
   React-mutationobservernativemodule: b97a67c29f724d18a92379e7390f24350acb433a
   react-native-get-random-values: 40c89d9412420d41cbfa332a774ff4a207283d24
   react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
-  react-native-quick-base64: 9fa755b82c2f447d6dc648788abe816fd1a6bb7a
+  react-native-quick-base64: b897de56cfad4f3d83f6d542909bcb8fbd674b9d
   react-native-safe-area-context: 56700b839169ce88ffcec68c40447916fe512462
   react-native-webview: a612e9e783eb41035915897e02d196d9aa6d37c3
   React-NativeModulesApple: 8cfb2f308f48c48068c96b932e7f0e4297c23342
@@ -3166,27 +3161,26 @@ SPEC CHECKSUMS:
   ReactNativeDependencies: a5164c3ebbe90d992022b5d9cbabbf770a6d7d05
   RNBootSplash: cf0a56c3053a43c0bca434db417d7faae1a7ab73
   RNCAsyncStorage: 9aad1f18e1b3d98690ae696b01bd984054108916
-  RNCClipboard: efcb0fcabe40529a32cb0c75fcef4f9c73052c2e
+  RNCClipboard: bb66681a9db1a732ea041a46968699bb5e54ae55
   RNDeviceInfo: bcce8752b5043a623fe3c26789679b473f705d3c
   RNFastImage: 2aad2bc7fcf6fd99c538d7ec5f862e5b1f5a64e8
   RNFBApp: 139d144e1db173ed5dccafa0d386441973ba88e8
   RNFBMessaging: 298ae61f62d0e4a8a62941f3403b8e16c99bbe34
-  RNFS: 89de7d7f4c0f6bafa05343c578f61118c8282ed8
   RNGestureHandler: 0124c0b5117c1376f013aaac888ed4134ca88b58
   RNKeychain: 990ea9078621f2617a9cdabdb4cfb485a8c1560d
   RNNotifee: 5e3b271e8ea7456a36eec994085543c9adca9168
-  RNPermissions: f731fb3171e631e65e50fb17842d2dd78d952f2e
+  RNPermissions: 0ef2a7dfca565c9a201cf95656711713dca0971d
   RNReanimated: 24e07521c09de9e5d93c1d30cbfdaf89f8f2fc47
   RNScreens: f15a5bda1ddeff8575b8ce41d83885b67129f84b
-  RNSVG: 0851af4352d2e692b44aada9dd7a1d361c18fcfc
+  RNSVG: d7004dcd21be898e95fd7330f7dee305b2440906
   RNWorklets: 2beaf608a368e5894d578ac8c4e3c2b0c9b77e08
   SDWebImage: e9c98383c7572d713c1a0d7dd2783b10599b9838
   SDWebImageAVIFCoder: afe194a084e851f70228e4be35ef651df0fc5c57
   SDWebImageSVGCoder: 15a300a97ec1c8ac958f009c02220ac0402e936c
   SDWebImageWebPCoder: 0e06e365080397465cc73a7a9b472d8a3bd0f377
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
-  VisionCamera: 0f292837bb94d00194221bc7cdc3278299418965
-  VisionCameraBarcodeScanner: 5025519c281eab8af2cda593cdb24eeffc2e1f03
+  VisionCamera: e68e6275f5e854b2b1e9ae722ab864fe1af0ec25
+  VisionCameraBarcodeScanner: 04cec0d72b099cb31a44d8df9a72ea2d0e3e8f21
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
 PODFILE CHECKSUM: ae1ba20125e488320925ffbe840b84da1756d6a7
