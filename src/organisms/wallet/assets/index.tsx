@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
         backgroundColor: BgColor
     },
     listContainer: {
-        height: '100%',
+        flex: 1,
         paddingVertical: 15,
         backgroundColor: BoxColor,
         position: 'relative'

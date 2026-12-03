@@ -21,8 +21,8 @@ import { IFavoriteProps } from '@/redux/types';
 import { easeInAndOutCustomAnim, fadeIn, fadeOut } from '@/util/animation';
 import { filter, isEqual } from 'es-toolkit/compat';
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import ReorderableList, { reorderItems, useReorderableDrag } from 'react-native-reorderable-list';
+import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
+import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import { Toast } from 'react-native-toast-message/lib/src/Toast';
 
 import { MenuIcon, Radio, RemoveIcon } from '../icon/icon';
@@ -118,7 +118,6 @@ interface FavoriteListItemProps {
 }
 
 const FavoriteListItem = ({ item, isEdit, selected, animationState, onSelect, onRemove }: FavoriteListItemProps) => {
-    const drag = useReorderableDrag();
     const getLogoSVG = (address: string) => {
         if (address.includes('cosmos')) return <AtomLogo width={20} height={20} />;
         if (address.includes('osmo')) return <OsmoLogo width={20} height={20} />;
@@ -162,9 +161,11 @@ const FavoriteListItem = ({ item, isEdit, selected, animationState, onSelect, on
 
                 <View>
                     {isEdit ? (
-                        <TouchableOpacity onLongPress={drag}>
-                            <MenuIcon size={20} color={WhiteColor} />
-                        </TouchableOpacity>
+                        <Sortable.Handle>
+                            <View style={styles.dragHandle}>
+                                <MenuIcon size={20} color={WhiteColor} />
+                            </View>
+                        </Sortable.Handle>
                     ) : (
                         <Radio size={20} color={WhiteColor} active={item.address === selected} />
                     )}
@@ -179,6 +180,7 @@ const ModalItemsForFavorites = ({ initVal: selectedAddress, data, isEdit, onPres
     const { address: walletAddress } = useAppSelector((state) => state.wallet);
 
     // Internal Hooks
+    const scrollRef = useAnimatedRef<Reanimated.ScrollView>();
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
     const [removeItem, setRemoveItem] = useState<IFavoriteProps | null>(null);
@@ -237,36 +239,47 @@ const ModalItemsForFavorites = ({ initVal: selectedAddress, data, isEdit, onPres
 
             StorageActions.handleFavorite(newList);
         },
-        [favorite]
+        [favorite, walletAddress]
     );
 
-    return (
-        <GestureHandlerRootView style={{ minHeight: 300, backgroundColor: BgColor }}>
-            <ReorderableList
-                data={data}
-                style={{ maxHeight: 450 }}
-                renderItem={({ item }) => (
-                    <View>
-                        <FavoriteListItem
-                            item={item}
-                            isEdit={isEdit}
-                            selected={selectedAddress}
-                            animationState={AnimationState}
-                            onSelect={handleSelect}
-                            onRemove={setRemoveItem}
-                        />
-                        <RemoveConfirmBox item={item} removeItem={removeItem} onRemove={removeFavorite} />
-                    </View>
-                )}
-                scrollEnabled={true}
-                dragEnabled={isEdit}
-                keyExtractor={(item) => item.address + item.name} //? Both address and name are unique
-                onReorder={({ from, to }) => {
-                    if (from === to) return;
-                    adjustFavoriteList(reorderItems(data, from, to));
-                }}
+    const keyExtractor = useCallback((item: IFavoriteProps) => item.address + item.name, []);
+
+    const renderItem: SortableGridRenderItem<IFavoriteProps> = ({ item }) => (
+        <View>
+            <FavoriteListItem
+                item={item}
+                isEdit={isEdit}
+                selected={selectedAddress}
+                animationState={AnimationState}
+                onSelect={handleSelect}
+                onRemove={setRemoveItem}
             />
-        </GestureHandlerRootView>
+            <RemoveConfirmBox item={item} removeItem={removeItem} onRemove={removeFavorite} />
+        </View>
+    );
+
+    const handleDragEnd: SortableGridDragEndCallback<IFavoriteProps> = ({ data: reordered, fromIndex, toIndex }) => {
+        if (fromIndex === toIndex) return;
+        adjustFavoriteList(reordered);
+    };
+
+    return (
+        <View style={{ minHeight: 300, backgroundColor: BgColor }}>
+            <Reanimated.ScrollView ref={scrollRef} style={{ maxHeight: 450 }}>
+                <Sortable.Grid
+                    columns={1}
+                    strategy="insert"
+                    customHandle
+                    sortEnabled={isEdit}
+                    dragActivationDelay={0}
+                    data={data}
+                    keyExtractor={keyExtractor}
+                    renderItem={renderItem}
+                    scrollableRef={scrollRef}
+                    onDragEnd={handleDragEnd}
+                />
+            </Reanimated.ScrollView>
+        </View>
     );
 };
 
@@ -337,6 +350,9 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: '600',
         color: TextGrayColor
+    },
+    dragHandle: {
+        padding: 4
     },
     removeConfirmBox: {
         flexDirection: 'row',

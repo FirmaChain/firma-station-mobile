@@ -2298,7 +2298,7 @@ PODS:
     - ReactNativeDependencies
     - RNFBApp
     - Yoga
-  - RNGestureHandler (2.33.1):
+  - RNGestureHandler (3.5.1):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2320,6 +2320,7 @@ PODS:
     - ReactCodegen
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
+    - RNWorklets (>= 0.8.0)
     - Yoga
   - RNKeychain (11.0.0):
     - hermes-engine
@@ -3212,7 +3213,7 @@ SPEC CHECKSUMS:
   RNFastImage: 2aad2bc7fcf6fd99c538d7ec5f862e5b1f5a64e8
   RNFBApp: 139d144e1db173ed5dccafa0d386441973ba88e8
   RNFBMessaging: 298ae61f62d0e4a8a62941f3403b8e16c99bbe34
-  RNGestureHandler: 0124c0b5117c1376f013aaac888ed4134ca88b58
+  RNGestureHandler: 6ec9cfd9ba92f4938fdfb617b1e40fe341badf79
   RNKeychain: 8dcecf6c80b6f6d949e87ce0fa09a7e507bf8582
   RNNotifee: 5e3b271e8ea7456a36eec994085543c9adca9168
   RNPermissions: 0ef2a7dfca565c9a201cf95656711713dca0971d

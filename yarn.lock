@@ -1994,15 +1994,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@egjs/hammerjs@npm:^2.0.17":
-  version: 2.0.17
-  resolution: "@egjs/hammerjs@npm:2.0.17"
-  dependencies:
-    "@types/hammerjs": "npm:^2.0.36"
-  checksum: 10c0/dbedc15a0e633f887c08394bd636faf6a3abd05726dc0909a0e01209d5860a752d9eca5e512da623aecfabe665f49f1d035de3103eb2f9022c5cea692f9cc9be
-  languageName: node
-  linkType: hard
-
 "@emnapi/runtime@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/runtime@npm:1.11.3"
@@ -4295,13 +4286,6 @@ __metadata:
   version: 1.0.8
   resolution: "@types/estree@npm:1.0.8"
   checksum: 10c0/39d34d1afaa338ab9763f37ad6066e3f349444f9052b9676a7cc0252ef9485a41c6d81c9c4e0d26e9077993354edf25efc853f3224dd4b447175ef62bdcc86a5
-  languageName: node
-  linkType: hard
-
-"@types/hammerjs@npm:^2.0.36":
-  version: 2.0.46
-  resolution: "@types/hammerjs@npm:2.0.46"
-  checksum: 10c0/f3c1cb20dc2f0523f7b8c76065078544d50d8ae9b0edc1f62fed657210ed814266ff2dfa835d2c157a075991001eec3b64c88bf92e3e6e895c0db78d05711d06
   languageName: node
   linkType: hard
 
@@ -6841,7 +6825,7 @@ __metadata:
     react-native: "npm:0.88.1"
     react-native-bootsplash: "npm:^7.4.0"
     react-native-device-info: "npm:^15.0.2"
-    react-native-gesture-handler: "npm:2.33.1"
+    react-native-gesture-handler: "npm:3.5.1"
     react-native-get-random-values: "npm:2.0.0"
     react-native-keychain: "npm:^11.0.0"
     react-native-markdown-display: "npm:^7.0.2"
@@ -6852,9 +6836,9 @@ __metadata:
     react-native-quick-base64: "npm:3.0.3"
     react-native-quick-crypto: "npm:1.1.10"
     react-native-reanimated: "npm:4.8.0"
-    react-native-reorderable-list: "npm:0.18.3"
     react-native-safe-area-context: "npm:5.11.1"
     react-native-screens: "npm:4.30.1"
+    react-native-sortables: "npm:1.10.1"
     react-native-svg: "npm:15.16.2"
     react-native-svg-transformer: "npm:^1.5.3"
     react-native-toast-message: "npm:^2.5.2"
@@ -7289,15 +7273,6 @@ __metadata:
   dependencies:
     hermes-estree: "npm:0.25.1"
   checksum: 10c0/3abaa4c6f1bcc25273f267297a89a4904963ea29af19b8e4f6eabe04f1c2c7e9abd7bfc4730ddb1d58f2ea04b6fee74053d8bddb5656ec6ebf6c79cc8d14202c
-  languageName: node
-  linkType: hard
-
-"hoist-non-react-statics@npm:^3.3.0":
-  version: 3.3.2
-  resolution: "hoist-non-react-statics@npm:3.3.2"
-  dependencies:
-    react-is: "npm:^16.7.0"
-  checksum: 10c0/fe0889169e845d738b59b64badf5e55fa3cf20454f9203d1eb088df322d49d4318df774828e789898dcb280e8a5521bb59b3203385662ca5e9218a6ca5820e74
   languageName: node
   linkType: hard
 
@@ -9342,7 +9317,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-is@npm:^16.13.1, react-is@npm:^16.7.0":
+"react-is@npm:^16.13.1":
   version: 16.13.1
   resolution: "react-is@npm:16.13.1"
   checksum: 10c0/33977da7a5f1a287936a0c85639fec6ca74f4f15ef1e59a6bc20338fc73dc69555381e211f7a3529b8150a1f71e4225525b41b60b52965bda53ce7d47377ada1
@@ -9406,18 +9381,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-gesture-handler@npm:2.33.1":
-  version: 2.33.1
-  resolution: "react-native-gesture-handler@npm:2.33.1"
+"react-native-gesture-handler@npm:3.5.1":
+  version: 3.5.1
+  resolution: "react-native-gesture-handler@npm:3.5.1"
   dependencies:
-    "@egjs/hammerjs": "npm:^2.0.17"
     "@types/react-test-renderer": "npm:^19.1.0"
-    hoist-non-react-statics: "npm:^3.3.0"
     invariant: "npm:^2.2.4"
   peerDependencies:
     react: "*"
     react-native: "*"
-  checksum: 10c0/784c60688551a481ae7836e9614ac18b7cc67b616e600ec60a8ee1cf5580f4efae5b75cfbf3c2424e6b79791fb5792401f79e380b21d92b0b31b227f92168bed
+  checksum: 10c0/03600386ce949c889ce8362129d04f6727e3641ea771b7548930b10e2a87c52d09a31109077a5aeb636ae26ba02e8c1df61b64d21b0704c7713cf6d8ef789e2f
   languageName: node
   linkType: hard
 
@@ -9429,6 +9402,19 @@ __metadata:
   peerDependencies:
     react-native: ">=0.81"
   checksum: 10c0/fd2e10ab3bca54bff8f5844e3314b797e02822e86663bc2dafe00a511b8a8e1c05d96aa0b8dc1ffad428387d44bbf458ce770a429858433d36f58a16e6e52986
+  languageName: node
+  linkType: hard
+
+"react-native-haptic-feedback@npm:>=2.0.0":
+  version: 3.0.0
+  resolution: "react-native-haptic-feedback@npm:3.0.0"
+  peerDependencies:
+    react: ">=18.0.0"
+    react-native: ">=0.71.0"
+  peerDependenciesMeta:
+    react:
+      optional: true
+  checksum: 10c0/209566a098470b33e209aafc333dc897f911dc71243a41ab5486cb067e995dde78daa276b33b6c13b004bf1168352452bf39c4d9c536b6d3c9c210b6d78028cf
   languageName: node
   linkType: hard
 
@@ -9579,18 +9565,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-reorderable-list@npm:0.18.3":
-  version: 0.18.3
-  resolution: "react-native-reorderable-list@npm:0.18.3"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-    react-native-gesture-handler: ">=2.12.0"
-    react-native-reanimated: ">=3.12.0"
-  checksum: 10c0/dce1d90e1c18cf1d0fe78abff6c96b9c4180bfc48550d45fd25fec62800b4bb2190087807b3b5404a2e1b1e88c0aa2551ad6ce362ce53a07d8035d2f26fb10e0
-  languageName: node
-  linkType: hard
-
 "react-native-safe-area-context@npm:5.11.1":
   version: 5.11.1
   resolution: "react-native-safe-area-context@npm:5.11.1"
@@ -9611,6 +9585,23 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 10c0/e5ded425ece1819d56fa84dacffa30178a9b9af1e9350ae99f3b78a9cb21795886c6f74ca1fe1b89e7bb65a56733246c40bf57d5b470d9d7bbf10ad0fa117690
+  languageName: node
+  linkType: hard
+
+"react-native-sortables@npm:1.10.1":
+  version: 1.10.1
+  resolution: "react-native-sortables@npm:1.10.1"
+  dependencies:
+    react-native-haptic-feedback: "npm:>=2.0.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-gesture-handler: ">=2.0.0"
+    react-native-reanimated: ">=3.0.0"
+  dependenciesMeta:
+    react-native-haptic-feedback:
+      optional: true
+  checksum: 10c0/e36963b493a395bf7f4e7adb4d8f36745032c2b0263516d8c81312d2a57f96b9de9a4ef5aa84b735c0fa4a305644439f54816f07a09de2979c7c99cb016f56af
   languageName: node
   linkType: hard
 

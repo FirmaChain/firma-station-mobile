@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BgColor, BoxColor, BoxDarkColor, Lato, TextCatTitleColor, TextColor, WhiteColor } from '@/constants/theme';
-import { FlatList, Platform, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import ReorderableList, { reorderItems, useReorderableDrag } from 'react-native-reorderable-list';
+import { Platform, StyleSheet, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
+import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
+import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 
 import { MenuIcon, Radio } from '../icon/icon';
 
@@ -28,17 +28,22 @@ interface WalletListItemProps {
 }
 
 const WalletListItem = ({ item, index, isEdit, selected, onSelect, onLayout }: WalletListItemProps) => {
-    const drag = useReorderableDrag();
-
     return (
-        <TouchableOpacity style={styles.modalContentBox} onLayout={onLayout} onPress={isEdit ? undefined : () => onSelect(index)}>
+        <TouchableOpacity
+            style={styles.modalContentBox}
+            onLayout={onLayout}
+            disabled={isEdit}
+            onPress={isEdit ? undefined : () => onSelect(index)}
+        >
             <View style={styles.itemLabelBox}>
                 <Text style={styles.itemTitle}>{item.label}</Text>
             </View>
             {isEdit ? (
-                <TouchableOpacity style={{ paddingVertical: 15, paddingRight: 20, paddingLeft: 50 }} onLongPress={drag}>
-                    <MenuIcon size={20} color={WhiteColor} />
-                </TouchableOpacity>
+                <Sortable.Handle>
+                    <View style={{ paddingVertical: 15, paddingRight: 20, paddingLeft: 50 }}>
+                        <MenuIcon size={20} color={WhiteColor} />
+                    </View>
+                </Sortable.Handle>
             ) : (
                 <View style={{ paddingHorizontal: 20 }}>
                     <Radio size={20} color={WhiteColor} active={index === selected} />
@@ -49,7 +54,7 @@ const WalletListItem = ({ item, index, isEdit, selected, onSelect, onLayout }: W
 };
 
 const ModalWalletList = ({ initVal, data, handleEditWalletList, onPressEvent }: IProps) => {
-    const listRef = useRef<FlatList<Item>>(null);
+    const scrollRef = useAnimatedRef<Reanimated.ScrollView>();
     const didInitialScroll = useRef(false);
     const initialData = useMemo(() => {
         if (data === null) {
@@ -107,15 +112,33 @@ const ModalWalletList = ({ initVal, data, handleEditWalletList, onPressEvent }: 
     }, [listData]);
 
     useEffect(() => {
-        const list = listRef.current;
-        if (!didInitialScroll.current && list && containerSize > 0 && initVal >= 0 && initVal < listData.length) {
+        const scrollView = scrollRef.current;
+        if (!didInitialScroll.current && scrollView && containerSize > 0 && initVal >= 0 && initVal < listData.length) {
             didInitialScroll.current = true;
-            list.scrollToIndex({ index: initVal, animated: false });
+            scrollView.scrollTo({ y: Math.max(0, containerSize * initVal), animated: false });
         }
-    }, [containerSize, initVal, listData.length]);
+    }, [containerSize, initVal, listData.length, scrollRef]);
 
     const handleItemLayout = (event: LayoutChangeEvent) => {
         if (containerSize === 0) setContainerSize(event.nativeEvent.layout.height);
+    };
+
+    const keyExtractor = useCallback((item: Item) => item.key.toString(), []);
+
+    const renderItem: SortableGridRenderItem<Item> = ({ item, index }) => (
+        <WalletListItem
+            item={item}
+            index={index}
+            isEdit={isEdit}
+            selected={selected}
+            onSelect={handleSelect}
+            onLayout={handleItemLayout}
+        />
+    );
+
+    const handleDragEnd: SortableGridDragEndCallback<Item> = ({ data: reordered, fromIndex, toIndex }) => {
+        if (fromIndex === toIndex) return;
+        setListData(reordered);
     };
 
     return (
@@ -126,36 +149,20 @@ const ModalWalletList = ({ initVal, data, handleEditWalletList, onPressEvent }: 
                     <Text style={styles.headerEditButton}>{isEdit ? 'Done' : 'Edit'}</Text>
                 </TouchableOpacity>
             </View>
-            <GestureHandlerRootView style={{ backgroundColor: BgColor }}>
-                <ReorderableList
-                    ref={listRef}
+            <Reanimated.ScrollView ref={scrollRef} style={{ maxHeight: 450, backgroundColor: BgColor }}>
+                <Sortable.Grid
+                    columns={1}
+                    strategy="insert"
+                    customHandle
+                    sortEnabled={isEdit}
+                    dragActivationDelay={0}
                     data={listData}
-                    style={{ maxHeight: 450 }}
-                    renderItem={({ item, index }) => (
-                        <WalletListItem
-                            item={item}
-                            index={index}
-                            isEdit={isEdit}
-                            selected={selected}
-                            onSelect={handleSelect}
-                            onLayout={handleItemLayout}
-                        />
-                    )}
-                    scrollEnabled={true}
-                    dragEnabled={isEdit}
-                    getItemLayout={(_, index) => ({
-                        length: containerSize,
-                        offset: containerSize * index,
-                        index
-                    })}
-                    keyExtractor={(item) => item.key.toString()}
-                    onScrollToIndexFailed={() => listRef.current?.scrollToOffset({ offset: containerSize * initVal, animated: false })}
-                    onReorder={({ from, to }) => {
-                        if (from === to) return;
-                        setListData(reorderItems(listData, from, to));
-                    }}
+                    keyExtractor={keyExtractor}
+                    renderItem={renderItem}
+                    scrollableRef={scrollRef}
+                    onDragEnd={handleDragEnd}
                 />
-            </GestureHandlerRootView>
+            </Reanimated.ScrollView>
         </View>
     );
 };

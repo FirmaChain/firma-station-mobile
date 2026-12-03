@@ -27,8 +27,8 @@ import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import ReorderableList, { reorderItems, useReorderableDrag } from 'react-native-reorderable-list';
+import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
+import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import Toast from 'react-native-toast-message';
 
 import { ForwardArrow, MenuIcon, RemoveIcon } from '@/components/icon/icon';
@@ -64,7 +64,6 @@ const CW721Item = ({
     handleRemoveItemSelect,
     removeContract
 }: CW721ItemProps) => {
-    const drag = useReorderableDrag();
     const navigation: ScreenNavgationProps = useNavigation();
     const { cw721Thumbnail, handleCw721Thumbnail, queryKey } = useCWContext();
     const { address: owner } = useAppSelector((state) => state.wallet);
@@ -208,9 +207,11 @@ const CW721Item = ({
                         </Text>
                         <Animated.View>
                             {isEdit ? (
-                                <TouchableOpacity onLongPress={drag}>
-                                    <MenuIcon size={24} color={WhiteColor} />
-                                </TouchableOpacity>
+                                <Sortable.Handle>
+                                    <View style={styles.dragHandle}>
+                                        <MenuIcon size={24} color={WhiteColor} />
+                                    </View>
+                                </Sortable.Handle>
                             ) : (
                                 <ForwardArrow size={24} color={DarkGrayColor} />
                             )}
@@ -259,6 +260,7 @@ const CW721List = ({ data, isEdit }: IProps) => {
     const { address } = useAppSelector((state) => state.wallet);
     const { network, cw721Contracts } = useAppSelector((state) => state.storage);
 
+    const scrollRef = useAnimatedRef<Reanimated.ScrollView>();
     const fadeAnim = useRef(new Animated.Value(0)).current;
     const { handleUpdateCW721WholeData, queryKey } = useCWContext();
     const nonExistStoreValue = Boolean(cw721Contracts === undefined || cw721Contracts[address] === undefined);
@@ -358,6 +360,26 @@ const CW721List = ({ data, isEdit }: IProps) => {
         return cw721Contracts[address].filter((one) => one.network.toLowerCase() === network.toLowerCase());
     }, [address, cw721Contracts, network]);
 
+    const keyExtractor = useCallback((item: ICW721ContractState) => item.address, []);
+
+    const renderItem: SortableGridRenderItem<ICW721ContractState> = ({ item, index }) => (
+        <CW721Item
+            item={item}
+            isLastItem={index >= data.length - 1}
+            isEdit={isEdit}
+            fadeAnim={fadeAnim}
+            animationState={AnimationState}
+            removeItemAddr={removeItemAddr}
+            handleRemoveItemSelect={handleRemoveItemSelect}
+            removeContract={removeContract}
+        />
+    );
+
+    const handleDragEnd: SortableGridDragEndCallback<ICW721ContractState> = ({ data: reordered, fromIndex, toIndex }) => {
+        if (fromIndex === toIndex) return;
+        recreateList(reordered);
+    };
+
     return (
         <View style={styles.container}>
             {nonExistStoreValue || currentNetworkContracts.length === 0 ? (
@@ -370,31 +392,24 @@ const CW721List = ({ data, isEdit }: IProps) => {
                             <Text style={{ color: PointLightColor }}> {currentNetworkContracts.length}</Text>
                         </Text>
                     </View>
-                    <GestureHandlerRootView style={{ backgroundColor: BgColor, paddingBottom: 80 }}>
-                        <ReorderableList
-                            data={initialData}
-                            style={{ maxHeight: 99999 }}
-                            renderItem={({ item, index }) => (
-                                <CW721Item
-                                    item={item}
-                                    isLastItem={index >= initialData.length - 1}
-                                    isEdit={isEdit}
-                                    fadeAnim={fadeAnim}
-                                    animationState={AnimationState}
-                                    removeItemAddr={removeItemAddr}
-                                    handleRemoveItemSelect={handleRemoveItemSelect}
-                                    removeContract={removeContract}
-                                />
-                            )}
-                            scrollEnabled={true}
-                            dragEnabled={isEdit}
-                            keyExtractor={(item) => item.address}
-                            onReorder={({ from, to }) => {
-                                if (from === to) return;
-                                recreateList(reorderItems(initialData, from, to));
-                            }}
+                    <Reanimated.ScrollView
+                        ref={scrollRef}
+                        style={{ flex: 1, backgroundColor: BgColor }}
+                        contentContainerStyle={{ paddingBottom: 80 }}
+                    >
+                        <Sortable.Grid
+                            columns={1}
+                            strategy="insert"
+                            customHandle
+                            sortEnabled={isEdit}
+                            dragActivationDelay={0}
+                            data={data}
+                            keyExtractor={keyExtractor}
+                            renderItem={renderItem}
+                            scrollableRef={scrollRef}
+                            onDragEnd={handleDragEnd}
                         />
-                    </GestureHandlerRootView>
+                    </Reanimated.ScrollView>
                 </Fragment>
             )}
         </View>
@@ -473,6 +488,9 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         color: TextDisableColor
+    },
+    dragHandle: {
+        padding: 4
     },
     removeConfirmBox: {
         flexDirection: 'row',
