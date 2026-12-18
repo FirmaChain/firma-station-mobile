@@ -1,17 +1,17 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { QRCODE_SCANNER_MODAL_TEXT } from '@/constants/common';
 import { BlackColor, Lato, TextCatTitleColor, WhiteColor } from '@/constants/theme';
 import { ModalActions } from '@/redux/actions';
+import { checkCameraPermission } from '@/util/permission';
 import { AppState, Modal, PixelRatio, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Camera, CameraType, type CodeFormat } from 'react-native-camera-kit';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
-import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
-import { useBarcodeScannerOutput, type Barcode, type TargetBarcodeFormat } from 'react-native-vision-camera-barcode-scanner';
 
 import { FailFilledCircle } from '../icon/icon';
 import CustomToast from '../toast/customToast';
 
-const QR_FORMATS: TargetBarcodeFormat[] = ['qr-code'];
+const QR_FORMATS: CodeFormat[] = ['qr'];
 const transparentColor = 'rgba(0,0,0,0)';
 const overlayColor = 'rgba(0,0,0,0.5)';
 
@@ -21,6 +21,7 @@ const cornerThickness = 4;
 
 const QRCodeScannerModal = () => {
     const [visible, setVisible] = useState(false);
+    const [hasPermission, setHasPermission] = useState(false);
     const [appState, setAppState] = useState(AppState.currentState);
     const [scanError, setScanError] = useState(false);
     const [{ width, height }, setLayout] = useState({ width: 0, height: 0 });
@@ -28,8 +29,6 @@ const QRCodeScannerModal = () => {
     const closed = useRef(false);
 
     const safeAreaInsets = useSafeAreaInsets();
-    const device = useCameraDevice('back');
-    const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
 
     const closeModal = useCallback(() => {
         if (closed.current) return;
@@ -40,27 +39,25 @@ const QRCodeScannerModal = () => {
 
     useEffect(() => {
         let cancelled = false;
-        if (hasPermission) {
-            if (!closed.current) setVisible(true);
-        } else if (!canRequestPermission) {
-            closeModal();
-        } else {
-            const pending = (request.current ??= requestPermission());
-            void pending.then(
-                (granted) => {
-                    if (cancelled || closed.current) return;
-                    if (granted) setVisible(true);
-                    else closeModal();
-                },
-                () => {
-                    if (!cancelled) closeModal();
+        const pending = (request.current ??= checkCameraPermission());
+        void pending.then(
+            (granted) => {
+                if (cancelled || closed.current) return;
+                if (granted) {
+                    setHasPermission(true);
+                    setVisible(true);
+                } else {
+                    closeModal();
                 }
-            );
-        }
+            },
+            () => {
+                if (!cancelled) closeModal();
+            }
+        );
         return () => {
             cancelled = true;
         };
-    }, [hasPermission, canRequestPermission, requestPermission, closeModal]);
+    }, [closeModal]);
 
     useEffect(() => {
         const subscription = AppState.addEventListener('change', (next) => {
@@ -71,23 +68,25 @@ const QRCodeScannerModal = () => {
         return () => subscription.remove();
     }, [visible, hasPermission, closeModal]);
 
-    const active = visible && hasPermission && appState === 'active' && !!device && !scanError;
-    const onBarcodeScanned = (barcodes: Barcode[]) => {
+    const active = visible && hasPermission && appState === 'active' && !scanError;
+    const onReadCode = ({
+        nativeEvent: { codeFormat, codeStringValue }
+    }: {
+        nativeEvent: { codeFormat: CodeFormat; codeStringValue: string };
+    }) => {
         if (!active || AppState.currentState !== 'active' || closed.current) return;
-        const result = barcodes.find((barcode) => barcode.format === 'qr-code' && barcode.rawValue)?.rawValue;
-        if (!result) return;
+        if (codeFormat !== 'qr' || !codeStringValue) return;
         closeModal();
-        ModalActions.handleModalData({ result });
+        ModalActions.handleModalData({ result: codeStringValue });
     };
     const onError = () => {
         if (!closed.current) setScanError(true);
     };
-    const output = useBarcodeScannerOutput({ barcodeFormats: QR_FORMATS, onBarcodeScanned, onError });
 
     const rectDimensions = PixelRatio.roundToNearestPixel(width * 0.65);
     const rectLeft = PixelRatio.roundToNearestPixel((width - rectDimensions) / 2);
     const rectTop = PixelRatio.roundToNearestPixel((height - rectDimensions) / 2);
-    const showGuide = width > 0 && height > 0 && device && !scanError;
+    const showGuide = width > 0 && height > 0 && !scanError;
 
     return (
         <Modal animationType="fade" transparent visible={visible} onRequestClose={closeModal}>
@@ -95,15 +94,17 @@ const QRCodeScannerModal = () => {
                 style={styles.container}
                 onLayout={({ nativeEvent: { layout } }) => setLayout({ width: layout.width, height: layout.height })}
             >
-                {visible && hasPermission && device && !scanError ? (
-                    <Camera
-                        style={StyleSheet.absoluteFill}
-                        device={device}
-                        isActive={active}
-                        implementationMode="compatible"
-                        outputs={[output]}
-                        onError={onError}
-                    />
+                {visible && hasPermission && !scanError ? (
+                    <Suspense fallback={null}>
+                        <Camera
+                            style={StyleSheet.absoluteFill}
+                            cameraType={CameraType.Back}
+                            scanBarcode={active}
+                            allowedBarcodeTypes={QR_FORMATS}
+                            onReadCode={onReadCode}
+                            onError={onError}
+                        />
+                    </Suspense>
                 ) : null}
 
                 {showGuide ? (
@@ -129,9 +130,9 @@ const QRCodeScannerModal = () => {
                     </View>
                 </View>
 
-                {scanError || !device ? (
+                {scanError ? (
                     <View style={styles.titleWrapper}>
-                        <Text style={styles.title}>{scanError ? 'Unable to start the camera.' : 'No rear camera available.'}</Text>
+                        <Text style={styles.title}>Unable to start the camera.</Text>
                     </View>
                 ) : showGuide ? (
                     <View
