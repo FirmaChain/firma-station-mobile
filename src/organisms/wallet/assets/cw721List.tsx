@@ -23,10 +23,9 @@ import { ICWContractsState } from '@/redux/types';
 import { easeInAndOutCustomAnim, fadeIn, fadeOut } from '@/util/animation';
 import { getCW721NftIdList, getCW721NFTImage } from '@/util/firma';
 import { readQueue } from '@/util/readQueue';
-import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import Toast from 'react-native-toast-message';
@@ -115,10 +114,10 @@ const CW721Item = ({
         }
     }, [removeItemAddr, fadeAnimForRemove, item?.address]);
 
-    const getImageSource = (value: string | Source): Source => {
+    const getImageSource = (value: string | ImageSourcePropType): ImageSourcePropType => {
         return typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))
-            ? { uri: value, priority: FastImage.priority.low }
-            : (value as Source);
+            ? { uri: value }
+            : (value as ImageSourcePropType);
     };
 
     const images = cw721Thumbnail[item.address];
@@ -159,7 +158,7 @@ const CW721Item = ({
                     {images
                         .filter((value) => value !== '')
                         .map((value, idx) => (
-                            <FastImage
+                            <Image
                                 key={`${item.address}-${idx}`}
                                 style={styles.thumbnail}
                                 resizeMode="contain"

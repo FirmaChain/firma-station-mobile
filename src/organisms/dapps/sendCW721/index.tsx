@@ -7,10 +7,9 @@ import { CommonActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
 import { fadeOut } from '@/util/animation';
 import { addressCheck, getEstimateGasSendCW721, getFeesFromGas, getFirmaConfig } from '@/util/firma';
-import FastImage from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Animated, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import Button from '@/components/button/button';
 import AlertModal from '@/components/modal/alertModal';
@@ -136,11 +135,10 @@ const SendCW721 = ({ contract, imageURL, nftName, tokenId }: IProps) => {
                         <ScrollView keyboardShouldPersistTaps={'handled'}>
                             <View style={{ alignItems: 'center', paddingBottom: 30 }}>
                                 <View style={{ justifyContent: 'flex-start', paddingTop: 15 }}>
-                                    <FastImage
+                                    <Image
                                         style={styles.contentImage}
                                         source={{
-                                            uri: imageURL,
-                                            priority: FastImage.priority.normal
+                                            uri: imageURL
                                         }}
                                         onLoadEnd={() => setImageLoading(false)}
                                     />

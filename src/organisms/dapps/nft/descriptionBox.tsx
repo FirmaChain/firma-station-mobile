@@ -10,8 +10,7 @@ import {
     TextGrayColor
 } from '@/constants/theme';
 import { easeInAndOutCustomAnim, fadeOut } from '@/util/animation';
-import FastImage from '@d11/react-native-fast-image';
-import { Animated, StyleSheet, Text, TextLayoutEvent, TouchableOpacity, View } from 'react-native';
+import { Animated, Image, StyleSheet, Text, TextLayoutEvent, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, Rect, Stop, LinearGradient as SvgLinearGradient } from 'react-native-svg';
 
 import { DownEmptyArrow, UpEmptyArrow } from '@/components/icon/icon';
@@ -75,11 +74,10 @@ const DescriptionBox = ({ data, isCW721 }: IProps) => {
         <React.Fragment>
             <View style={{ alignItems: 'center' }}>
                 <View style={{ justifyContent: 'flex-start' }}>
-                    <FastImage
+                    <Image
                         style={styles.contentImage}
                         source={{
-                            uri: data.image,
-                            priority: FastImage.priority.normal
+                            uri: data.image
                         }}
                         onLoadEnd={() => setImageLoading(false)}
                     />

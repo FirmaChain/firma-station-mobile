@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import ProfileIcon from '@/assets/icons/material/profile.svg';
 import { TextColor } from '@/constants/theme';
-import FastImage, { ImageStyle as FastImageStyle } from '@d11/react-native-fast-image';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 const ValidatorProfile = ({ uri, size, customStyle }: { uri: string; size: number; customStyle?: StyleProp<ViewStyle> }) => {
     const [error, setError] = useState(false);
     return (
         <View style={[style.container, { width: size, height: size }, customStyle]}>
             {error && <ProfileIcon width={size} height={size} color={TextColor} style={style.placeholder} />}
-            <FastImage
-                source={{ uri: uri?.trim(), priority: FastImage.priority.low }}
-                style={{ width: size, height: size, borderRadius: size } as FastImageStyle}
+            <Image
+                source={{ uri: uri?.trim() }}
+                style={{ width: size, height: size, borderRadius: size }}
                 onError={() => setError(true)}
             />
         </View>

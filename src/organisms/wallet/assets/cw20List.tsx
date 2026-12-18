@@ -22,10 +22,9 @@ import { useAppSelector } from '@/redux/hooks';
 import { ICWContractsState } from '@/redux/types';
 import { easeInAndOutCustomAnim, fadeIn, fadeOut } from '@/util/animation';
 import { convertAmount } from '@/util/common';
-import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
 import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import Toast from 'react-native-toast-message';
@@ -77,11 +76,11 @@ const CW20Item = ({
         }
     }, [removeItemAddr, fadeAnimForRemove, item?.address]);
 
-    const getImageSource = (value: string | Source): Source => {
+    const getImageSource = (value: string | ImageSourcePropType): ImageSourcePropType => {
         if (typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))) {
-            return { uri: value, priority: FastImage.priority.low };
+            return { uri: value };
         } else {
-            return value as Source;
+            return value as ImageSourcePropType;
         }
     };
 
@@ -116,7 +115,7 @@ const CW20Item = ({
                 <View style={styles.item}>
                     <View style={[styles.contentBox, { paddingVertical: 6 }]}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
-                            <FastImage style={styles.thumbnail} resizeMode="contain" source={getImageSource(item.imgURI)} />
+                            <Image style={styles.thumbnail} resizeMode="contain" source={getImageSource(item.imgURI)} />
                             <Text numberOfLines={1} ellipsizeMode="middle" style={styles.nameText}>
                                 {item.name}
                             </Text>

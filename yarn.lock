@@ -2060,16 +2060,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@d11/react-native-fast-image@npm:^8.13.0":
-  version: 8.13.0
-  resolution: "@d11/react-native-fast-image@npm:8.13.0"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/697d43bade639333aad905cff00c315d8a9e3fb1352cec7c70c5100edaae9f9e05da8ddbcdd032820dcb4d4082ebb6290e59b040d9f0f31a64855b34d2a9e66d
-  languageName: node
-  linkType: hard
-
 "@emnapi/runtime@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/runtime@npm:1.11.3"
@@ -4128,17 +4118,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sbaiahmed1/react-native-biometrics@npm:^0.17.1":
-  version: 0.17.1
-  resolution: "@sbaiahmed1/react-native-biometrics@npm:0.17.1"
+"@sbaiahmed1/react-native-biometrics@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@sbaiahmed1/react-native-biometrics@npm:1.0.0"
   peerDependencies:
-    expo: ">=52.0.0"
+    expo: ">=54.0.0"
     react: "*"
-    react-native: "*"
+    react-native: ">=0.81.0"
   peerDependenciesMeta:
     expo:
       optional: true
-  checksum: 10c0/eccb8a8272d6ca3e932ef0aa14ed29b28dd55d38ecab79905fae38ae5d78b444481eab7fc62d13879ac1a033d75ab8b632beed8fcc7b1e16f296e7c94496ba52
+  checksum: 10c0/77570e8f35b098934e592057dfcac84d4580722b966fc6c593a27d99235cf53a6a6135c8138a292e86045879b373660b607b379c16cdc6acfc03e5487dc81a2c
   languageName: node
   linkType: hard
 
@@ -6931,7 +6921,6 @@ __metadata:
     "@babel/preset-env": "npm:^7.25.3"
     "@babel/runtime": "npm:^7.25.0"
     "@craftzdog/react-native-buffer": "npm:^6.1.2"
-    "@d11/react-native-fast-image": "npm:^8.13.0"
     "@eslint/js": "npm:^9.39.1"
     "@firmachain/firma-js": "npm:^0.4.3"
     "@ianvs/prettier-plugin-sort-imports": "npm:^4.7.0"
@@ -6953,7 +6942,7 @@ __metadata:
     "@react-navigation/native": "npm:^7.5.2"
     "@react-navigation/stack": "npm:^7.12.2"
     "@reduxjs/toolkit": "npm:^2.16.0"
-    "@sbaiahmed1/react-native-biometrics": "npm:^0.17.1"
+    "@sbaiahmed1/react-native-biometrics": "npm:^1.0.0"
     "@types/react": "npm:19.3.3"
     babel-plugin-module-resolver: "npm:^5.0.2"
     dayjs: "npm:^1.11.23"
@@ -6993,7 +6982,6 @@ __metadata:
     react-redux: "npm:^9.3.1"
     redux: "npm:5.0.1"
     redux-persist: "npm:^6.0.0"
-    rxjs: "npm:^7.8.2"
     typescript: "npm:^6.0.3"
     typescript-eslint: "npm:8.74.0"
   languageName: unknown
@@ -10248,7 +10236,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rxjs@npm:7.8.2, rxjs@npm:^7.8.1, rxjs@npm:^7.8.2":
+"rxjs@npm:7.8.2, rxjs@npm:^7.8.1":
   version: 7.8.2
   resolution: "rxjs@npm:7.8.2"
   dependencies:

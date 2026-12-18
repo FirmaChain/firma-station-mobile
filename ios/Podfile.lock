@@ -133,23 +133,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - libavif/core (0.11.1)
-  - libavif/libdav1d (0.11.1):
-    - libavif/core
-    - libdav1d (>= 0.6.0)
-  - libdav1d (1.2.0)
-  - libwebp (1.5.0):
-    - libwebp/demux (= 1.5.0)
-    - libwebp/mux (= 1.5.0)
-    - libwebp/sharpyuv (= 1.5.0)
-    - libwebp/webp (= 1.5.0)
-  - libwebp/demux (1.5.0):
-    - libwebp/webp
-  - libwebp/mux (1.5.0):
-    - libwebp/demux
-  - libwebp/sharpyuv (1.5.0)
-  - libwebp/webp (1.5.0):
-    - libwebp/sharpyuv
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
     - nanopb/encode (= 3.30910.0)
@@ -2356,7 +2339,7 @@ PODS:
     - React-logger (= 0.89.1)
     - React-perflogger (= 0.89.1)
     - ReactNativeDependencies
-  - ReactNativeBiometrics (0.17.1):
+  - ReactNativeBiometrics (1.0.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2455,36 +2438,6 @@ PODS:
     - Yoga
   - RNDeviceInfo (15.0.2):
     - React-Core
-  - RNFastImage (8.13.0):
-    - hermes-engine
-    - libavif/core (~> 0.11.1)
-    - libavif/libdav1d (~> 0.11.1)
-    - RCTRequired
-    - RCTTypeSafety
-    - React-bridging
-    - React-Core
-    - React-Core-prebuilt
-    - React-cxxstableapi
-    - React-debug
-    - React-Fabric
-    - React-FabricImage
-    - React-featureflags
-    - React-graphics
-    - React-ImageManager
-    - React-jsi
-    - React-NativeModulesApple
-    - React-RCTFabric
-    - React-renderercss
-    - React-rendererdebug
-    - React-utils
-    - ReactCodegen
-    - ReactCommon/turbomodule/core
-    - ReactNativeDependencies
-    - SDWebImage (>= 5.19.1)
-    - SDWebImageAVIFCoder (~> 0.11.0)
-    - SDWebImageSVGCoder (~> 1.7.0)
-    - SDWebImageWebPCoder (~> 0.14)
-    - Yoga
   - RNFBApp (24.0.0):
     - Firebase/CoreOnly (= 12.10.0)
     - hermes-engine
@@ -2899,17 +2852,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - SDWebImage (5.21.5):
-    - SDWebImage/Core (= 5.21.5)
-  - SDWebImage/Core (5.21.5)
-  - SDWebImageAVIFCoder (0.11.1):
-    - libavif/core (>= 0.11.0)
-    - SDWebImage (~> 5.10)
-  - SDWebImageSVGCoder (1.7.0):
-    - SDWebImage/Core (~> 5.6)
-  - SDWebImageWebPCoder (0.15.0):
-    - libwebp (~> 1.0)
-    - SDWebImage/Core (~> 5.17)
   - SocketRocket (0.7.1):
     - ReactNativeDependencies
   - Yoga (0.0.0):
@@ -3016,7 +2958,6 @@ DEPENDENCIES:
   - RNBootSplash (from `../node_modules/react-native-bootsplash`)
   - "RNCClipboard (from `../node_modules/@react-native-clipboard/clipboard`)"
   - RNDeviceInfo (from `../node_modules/react-native-device-info`)
-  - "RNFastImage (from `../node_modules/@d11/react-native-fast-image`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
@@ -3040,16 +2981,9 @@ SPEC REPOS:
     - FirebaseMessaging
     - GoogleDataTransport
     - GoogleUtilities
-    - libavif
-    - libdav1d
-    - libwebp
     - nanopb
     - PromisesObjC
     - React-Codegen
-    - SDWebImage
-    - SDWebImageAVIFCoder
-    - SDWebImageSVGCoder
-    - SDWebImageWebPCoder
 
 EXTERNAL SOURCES:
   AsyncStorage:
@@ -3249,8 +3183,6 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-clipboard/clipboard"
   RNDeviceInfo:
     :path: "../node_modules/react-native-device-info"
-  RNFastImage:
-    :path: "../node_modules/@d11/react-native-fast-image"
   RNFBApp:
     :path: "../node_modules/@react-native-firebase/app"
   RNFBMessaging:
@@ -3294,9 +3226,6 @@ SPEC CHECKSUMS:
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
   hermes-engine: 319297c29f3f1ae72ab9c015de2a23b212be4cc2
   jail-monkey: 50f17eecc5f4d04e7d36833a93f26b24c294f527
-  libavif: 84bbb62fb232c3018d6f1bab79beea87e35de7b7
-  libdav1d: 23581a4d8ec811ff171ed5e2e05cd27bad64c39f
-  libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NitroModules: baceb5811e5a0b53279cd4ea51efe56389b341a3
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
@@ -3383,13 +3312,12 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: ba0e4cd45ffe1042f507906dd1527471e8d01553
   ReactCodegen: 3195167b342ece4e9fb59faba3d5d0075e3b3474
   ReactCommon: 08a74d480097e3f7e21006b77f4c6d37b1f73e57
-  ReactNativeBiometrics: 3bedc815e67a8aca8bd4ff0384f10cf213546673
+  ReactNativeBiometrics: ff49b51b22a96fbcba4075a66c1053246de3ddd1
   ReactNativeCameraKit: 3b865b532dff53e1f5f23a11527750f7f9242b10
   ReactNativeDependencies: 890532ff89b1599792ad71429ec6a2b4f47a5907
   RNBootSplash: cc44dcdfe14d8b03b3a975e5cb1b8c9e4f99b664
   RNCClipboard: 797e158de7df7af741a746e9b940d8f9c524001c
   RNDeviceInfo: 4c852998208b60dc192ae3529e5867817719ad1e
-  RNFastImage: 5bf79264b0ab545c371acea355838ab1a6865ec2
   RNFBApp: a9a37ab80128e5adee78d8a056d47483982e3ee5
   RNFBMessaging: f7fe3b46279a89ab1877321af49b6a078c076b82
   RNGestureHandler: aabc5140ff1f537adc2baa042c484e74ae794293
@@ -3400,10 +3328,6 @@ SPEC CHECKSUMS:
   RNScreens: 848e0d9eacc5b9c886416c75f62dcfa75677b4ce
   RNSVG: 8a159b4b930e2b0f466dfc1d52fa5c38963c5eb6
   RNWorklets: 20cace09bd7b430d48afa3265de2b39d0158a281
-  SDWebImage: e9c98383c7572d713c1a0d7dd2783b10599b9838
-  SDWebImageAVIFCoder: afe194a084e851f70228e4be35ef651df0fc5c57
-  SDWebImageSVGCoder: 15a300a97ec1c8ac958f009c02220ac0402e936c
-  SDWebImageWebPCoder: 0e06e365080397465cc73a7a9b472d8a3bd0f377
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 

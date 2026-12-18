@@ -1,7 +1,6 @@
 import React, { memo } from 'react';
 import { BoxColor, Lato, TextCatTitleColor } from '@/constants/theme';
-import FastImage, { ImageStyle as FastImageStyle, Source } from '@d11/react-native-fast-image';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { INFTProps } from '@/hooks/dapps/hooks';
 
@@ -13,10 +12,10 @@ interface IProps {
 }
 
 const NFTItem = ({ item, size, disabled = false, moveToNFTDetail }: IProps) => {
-    const getImageSource = (value: string | Source): Source => {
+    const getImageSource = (value: string | ImageSourcePropType): ImageSourcePropType => {
         return typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))
-            ? { uri: value, priority: FastImage.priority.low }
-            : (value as Source);
+            ? { uri: value }
+            : (value as ImageSourcePropType);
     };
 
     return (
@@ -27,7 +26,7 @@ const NFTItem = ({ item, size, disabled = false, moveToNFTDetail }: IProps) => {
         >
             <View style={{ paddingHorizontal: 10 }}>
                 <View style={[styles.contentImageWrap, { width: '100%', height: size - 20 }]}>
-                    <FastImage style={styles.contentImage as unknown as FastImageStyle} resizeMode="contain" source={getImageSource(item.image)} />
+                    <Image style={styles.contentImage} resizeMode="contain" source={getImageSource(item.image)} />
                 </View>
                 <Text style={[styles.contentTitle, { width: '100%' }]} numberOfLines={1}>
                     {item.name}
