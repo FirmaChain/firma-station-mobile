@@ -1,6 +1,7 @@
-import { BgColor, DividerColor } from '@/constants/theme';
-import ContentLoader, { Rect } from 'react-content-loader/native';
+import { BgColor } from '@/constants/theme';
 import { View } from 'react-native';
+
+import SkeletonBox from './skeletonBox';
 
 interface IProps {
     size: number;
@@ -12,9 +13,7 @@ interface IProps {
 const SquareSkeleton = ({ size, marginBottom, bgColor = BgColor, borderRadius = 8 }: IProps) => {
     return (
         <View style={{ width: size, height: size, marginBottom: marginBottom }}>
-            <ContentLoader speed={0.8} animate={true} foregroundColor={DividerColor} backgroundColor={bgColor}>
-                <Rect x="0" y="0" rx={`${borderRadius}`} ry={`${borderRadius}`} width={'100%'} height={'100%'} />
-            </ContentLoader>
+            <SkeletonBox backgroundColor={bgColor} borderRadius={borderRadius} />
         </View>
     );
 };

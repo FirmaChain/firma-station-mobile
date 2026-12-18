@@ -1,6 +1,6 @@
-import { BgColor, DividerColor } from '@/constants/theme';
-import ContentLoader, { Rect } from 'react-content-loader/native';
 import { View } from 'react-native';
+
+import SkeletonBox from './skeletonBox';
 
 interface IProps {
     width?: number | string;
@@ -10,15 +10,7 @@ interface IProps {
 const TextSkeleton = ({ width = '100%', height }: IProps) => {
     return (
         <View style={{ width: '100%', height: height, alignItems: 'center' }}>
-            <ContentLoader
-                speed={0.8}
-                animate={true}
-                foregroundColor={DividerColor}
-                backgroundColor={BgColor}
-                style={{ width: width, height: height }}
-            >
-                <Rect x="0" y="0" rx="4" ry="4" width={'100%'} height={height} />
-            </ContentLoader>
+            <SkeletonBox style={{ width, height }} borderRadius={4} />
         </View>
     );
 };

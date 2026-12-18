@@ -1,21 +1,16 @@
 import { Fragment } from 'react';
-import { BoxColor, DividerColor, Lato, TextDarkGrayColor } from '@/constants/theme';
+import { BoxColor, Lato, TextDarkGrayColor } from '@/constants/theme';
 import { getGMT } from '@/util/common';
-import ContentLoader, { Rect } from 'react-content-loader/native';
 import { StyleSheet, Text, View } from 'react-native';
+
+import SkeletonBox from './skeletonBox';
 
 const RecentHistorySkeleton = () => {
     const skeleton = () => {
         return (
-            <ContentLoader
-                speed={0.8}
-                animate={true}
-                foregroundColor={DividerColor}
-                backgroundColor={BoxColor}
-                style={{ marginTop: 6, paddingVertical: 5 }}
-            >
-                <Rect x="0" y="0" rx="4" ry="4" width="100%" height={14} />
-            </ContentLoader>
+            <View style={styles.placeholder}>
+                <SkeletonBox style={styles.bar} backgroundColor={BoxColor} borderRadius={4} />
+            </View>
         );
     };
 
@@ -60,6 +55,14 @@ const RecentHistorySkeleton = () => {
 };
 
 const styles = StyleSheet.create({
+    placeholder: {
+        width: '100%',
+        marginTop: 6,
+        paddingVertical: 5
+    },
+    bar: {
+        height: 14
+    },
     historyWrapper: {
         flex: 1,
         justifyContent: 'space-between',
