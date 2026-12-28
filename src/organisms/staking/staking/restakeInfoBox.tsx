@@ -39,7 +39,7 @@ const RestakeInfoBox = ({ moveToRestake, stakingState, grantStates }: IProps) =>
 
     const delegationState = useMemo(() => {
         if (stakingState === null) return null;
-        return stakingState.delegated > 0;
+        return Number(stakingState.delegated) > 0;
     }, [stakingState]);
 
     const restakeStatus = useMemo(() => {

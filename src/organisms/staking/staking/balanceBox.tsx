@@ -28,8 +28,8 @@ const BalanceBox = ({ stakingValues }: IProps) => {
 
     const StakingValues = [
         { title: 'Available', data: available, ufct: true },
-        { title: 'Delegated', data: delegated, ufct: false },
-        { title: 'Undelegated', data: undelegate, ufct: false }
+        { title: 'Delegated', data: delegated, ufct: true },
+        { title: 'Undelegated', data: undelegate, ufct: true }
     ];
 
     return (
@@ -38,7 +38,7 @@ const BalanceBox = ({ stakingValues }: IProps) => {
                 {StakingValues.map((item, index) => {
                     const originSize = 18;
                     const resize = resizeFontSize(
-                        item.ufct ? convertNumber(FirmaUtil.getFCTStringFromUFCT(item.data)) : item.data,
+                        item.ufct ? convertNumber(FirmaUtil.getFCTStringFromUFCT(Number(item.data))) : Number(item.data),
                         1000000,
                         originSize
                     );
@@ -84,11 +84,6 @@ const styles = StyleSheet.create({
         height: 50,
         justifyContent: 'space-between',
         alignItems: 'center'
-    },
-    dividerV: {
-        width: 1,
-        height: 50,
-        backgroundColor: DisableColor
     },
     title: {
         fontFamily: Lato,

@@ -50,6 +50,8 @@ const SelectWallet = () => {
     const [pwValidation, setPwValidation] = useState(false);
     const [password, setPassword] = useState('');
     const validationRequestIdRef = useRef(0);
+    const unlockPending = useRef(false);
+    const [unlocking, setUnlocking] = useState(false);
 
     const passwordText = {
         title: 'Password',
@@ -149,9 +151,12 @@ const SelectWallet = () => {
     };
 
     const onSelectWalletAndMoveToHome = async () => {
+        if (unlockPending.current) return;
+        unlockPending.current = true;
+        setUnlocking(true);
         const loadingRequestId = CommonActions.beginLoadingProgress();
-        await waitForNextFrame();
         try {
+            await waitForNextFrame();
             const { recoverValue, needsMigration } = await getRecoverValueWithMeta(selectedWallet, password);
             if (recoverValue === null) {
                 throw new Error('Failed to decrypt wallet data.');
@@ -191,6 +196,9 @@ const SelectWallet = () => {
                 text1: String(error)
             });
             CommonActions.endLoadingProgress(loadingRequestId);
+        } finally {
+            unlockPending.current = false;
+            setUnlocking(false);
         }
     };
 
@@ -254,7 +262,7 @@ const SelectWallet = () => {
                         </CustomModal>
                     )}
                     <View style={styles.buttonBox}>
-                        <Button title="Next" active={pwValidation && !loading} onPressEvent={onSelectWalletAndMoveToHome} />
+                        <Button title="Next" active={pwValidation && !loading && !unlocking} onPressEvent={onSelectWalletAndMoveToHome} />
                     </View>
                 </Pressable>
             </ViewContainer>

@@ -6,8 +6,14 @@ import { getUniqueIdSync } from 'react-native-device-info';
 
 import { checkBioMetrics } from './bioAuth';
 import { getAddressFromRecoverValue, mnemonicCheck } from './firma';
-import { decrypt, decryptLegacy, decryptV2, encrypt, encryptV2, isV2EncryptedEnvelope, keyEncrypt } from './keystore';
+import { decrypt, decryptLegacy, decryptV2, encrypt as encryptRaw, encryptV2, isV2EncryptedEnvelope, keyEncrypt } from './keystore';
 import { getChain, removeChain, setChain } from './secureKeyChain';
+
+const encrypt = async (message: string, key: string): Promise<string> => {
+    const encrypted = await encryptRaw(message, key);
+    if (!encrypted) throw new Error('Failed to encrypt wallet data.');
+    return encrypted;
+};
 
 const UNIQUE_ID = getUniqueIdSync(); // Device identifierForVendor (IDFV)
 
@@ -55,9 +61,9 @@ const getValidTimestamp = (value?: string): string => {
     return trimmed === '' ? '' : trimmed;
 };
 
-const getRecoverValueFromEncryptedPayload = (encryptedPayload: string, key: string): IRecoverValueWithMeta => {
+const getRecoverValueFromEncryptedPayload = async (encryptedPayload: string, key: string): Promise<IRecoverValueWithMeta> => {
     if (isV2EncryptedEnvelope(encryptedPayload)) {
-        const v2 = decryptV2(encryptedPayload, key);
+        const v2 = await decryptV2(encryptedPayload, key);
         if (v2 !== '') {
             return { recoverValue: v2, needsMigration: false };
         }
@@ -118,7 +124,7 @@ export const getRecoverValueWithMeta = async (walletName: string, password: stri
         const result = await getChain(walletName);
 
         if (result) {
-            const primary = getRecoverValueFromEncryptedPayload(result.password, key.toString());
+            const primary = await getRecoverValueFromEncryptedPayload(result.password, key.toString());
             if (primary.recoverValue !== null) {
                 return primary;
             }
@@ -126,7 +132,7 @@ export const getRecoverValueWithMeta = async (walletName: string, password: stri
 
         const staged = await getChain(getWalletMigrationKey(walletName));
         if (staged) {
-            const stagedValue = decryptV2(staged.password, key.toString());
+            const stagedValue = await decryptV2(staged.password, key.toString());
             if (stagedValue !== '') {
                 return { recoverValue: stagedValue, needsMigration: true };
             }
@@ -149,7 +155,7 @@ export const getRecoverValueWithMeta = async (walletName: string, password: stri
 
 export const migrateRecoverValueToV2 = async (walletName: string, password: string, recoverValue: string) => {
     const key: string = keyEncrypt(walletName, password);
-    const encrypted = encryptV2(recoverValue, key.toString());
+    const encrypted = await encryptV2(recoverValue, key.toString());
     if (encrypted === '') {
         throw new Error('Failed to encrypt wallet data with v2.');
     }
@@ -179,7 +185,7 @@ export const migrateRecoverValueToV2 = async (walletName: string, password: stri
         throw new Error('Failed to stage wallet data migration.');
     }
 
-    const stagedValue = decryptV2(staged.password, key.toString());
+    const stagedValue = await decryptV2(staged.password, key.toString());
     if (stagedValue !== recoverValue) {
         throw new Error('Wallet migration verification failed.');
     }
@@ -191,7 +197,7 @@ export const migrateRecoverValueToV2 = async (walletName: string, password: stri
         throw new Error('Wallet migration write failed.');
     }
 
-    const migratedValue = decryptV2(migrated.password, key.toString());
+    const migratedValue = await decryptV2(migrated.password, key.toString());
     if (migratedValue !== recoverValue) {
         throw new Error('Wallet migration verification failed after write.');
     }
@@ -205,7 +211,7 @@ export const getWalletWithAutoLogin = async () => {
         const result = await getChain(UNIQUE_ID);
 
         if (result === false) return '';
-        autoLoginWallet = decrypt(result.password, UNIQUE_ID);
+        autoLoginWallet = await decrypt(result.password, UNIQUE_ID);
         return autoLoginWallet;
     } catch (error) {
         console.log(error);
@@ -230,7 +236,7 @@ export const setWalletWithAutoLogin = async (walletInfo: string, timestamp?: str
         };
 
         const payload = JSON.stringify(key);
-        const encWallet = encrypt(payload, UNIQUE_ID);
+        const encWallet = await encrypt(payload, UNIQUE_ID);
 
         await setChain(UNIQUE_ID, encWallet);
     } catch (error) {
@@ -320,7 +326,7 @@ export const getPasswordViaBioAuth = async () => {
     const passwordResult = await getChain(UNIQUE_ID + timestamp);
     if (passwordResult === false) return '';
 
-    return decrypt(passwordResult.password, UNIQUE_ID + timestamp);
+    return await decrypt(passwordResult.password, UNIQUE_ID + timestamp);
 };
 
 // Save encrypted password
@@ -329,7 +335,7 @@ export const setPasswordViaBioAuth = async (password: string) => {
         const timestamp = await getAutoLoginTimestamp();
         if (!timestamp) return '';
 
-        const encWallet = encrypt(password, UNIQUE_ID + timestamp);
+        const encWallet = await encrypt(password, UNIQUE_ID + timestamp);
 
         // Save encrypted password to Keychain
         await setChain(UNIQUE_ID + timestamp, encWallet);
@@ -345,7 +351,7 @@ export const getDecryptPassword = async () => {
 
     const passwordResult = await getChain(timestamp + UNIQUE_ID);
     if (passwordResult === false) return '';
-    return decrypt(passwordResult.password, timestamp + UNIQUE_ID);
+    return await decrypt(passwordResult.password, timestamp + UNIQUE_ID);
 };
 
 export const setEncryptPassword = async (password: string) => {
@@ -353,7 +359,7 @@ export const setEncryptPassword = async (password: string) => {
         const timestamp = await getAutoLoginTimestamp();
         if (!timestamp) return '';
 
-        const encWallet = encrypt(password, timestamp + UNIQUE_ID);
+        const encWallet = await encrypt(password, timestamp + UNIQUE_ID);
         await setChain(timestamp + UNIQUE_ID, encWallet);
     } catch (error) {
         console.log(error);
@@ -431,7 +437,7 @@ export const setWalletWithBioAuth = async (name: string, password: string, recov
 
 export const setDAppConnectSession = async (name: string, session: string) => {
     try {
-        const encSession = encrypt(session, UNIQUE_ID + name);
+        const encSession = await encrypt(session, UNIQUE_ID + name);
         await setChain(CONNECT_SESSION + name, encSession);
     } catch (error) {
         throw error;
@@ -444,7 +450,7 @@ export const getDAppConnectSession = async (name: string) => {
 
         if (result === false) return null;
 
-        const session = decrypt(result.password, UNIQUE_ID + name);
+        const session = await decrypt(result.password, UNIQUE_ID + name);
         return session === '' ? null : session;
     } catch (error) {
         console.log(error);
@@ -463,7 +469,7 @@ export const removeDAppConnectSession = async (name: string) => {
 
 export const setDAppProjectIdList = async (name: string, key: string, list: string) => {
     try {
-        const encList = encrypt(list, CONNECT_ID_LIST + key + '_' + name);
+        const encList = await encrypt(list, CONNECT_ID_LIST + key + '_' + name);
         await setChain(CONNECT_ID_LIST + name, encList);
     } catch (error) {
         throw error;
@@ -475,7 +481,7 @@ export const getDAppProjectIdList = async (name: string, key: string) => {
     try {
         const result = await getChain(CONNECT_ID_LIST + name);
         if (result === false) return null;
-        list = decrypt(result.password, CONNECT_ID_LIST + key + '_' + name);
+        list = await decrypt(result.password, CONNECT_ID_LIST + key + '_' + name);
         return list;
     } catch (error) {
         console.log(error);
@@ -494,7 +500,7 @@ export const removeDAppProjectIdList = async (name: string) => {
 
 export const setDAppServiceId = async (name: string, value: string) => {
     try {
-        const encList = encrypt(value, DAPPS_SERVICE_IDENTITY + '_' + name + '_' + UNIQUE_ID);
+        const encList = await encrypt(value, DAPPS_SERVICE_IDENTITY + '_' + name + '_' + UNIQUE_ID);
         await setChain(DAPPS_SERVICE_IDENTITY + name, encList);
     } catch (error) {
         throw error;
@@ -506,7 +512,7 @@ export const getDAppServiceId = async (name: string) => {
     try {
         const result = await getChain(DAPPS_SERVICE_IDENTITY + name);
         if (result === false) return null;
-        list = decrypt(result.password, DAPPS_SERVICE_IDENTITY + '_' + name + '_' + UNIQUE_ID);
+        list = await decrypt(result.password, DAPPS_SERVICE_IDENTITY + '_' + name + '_' + UNIQUE_ID);
         return list;
     } catch (error) {
         console.log(error);
@@ -555,7 +561,7 @@ export const removeRecoverType = (typeList: IKeyValue | undefined, address: stri
 export const writeWalletSecretOnly = async (name: string, password: string, recoverValue: string) => {
     try {
         const walletKey: string = keyEncrypt(name, password);
-        const encWallet = encrypt(recoverValue, walletKey.toString());
+        const encWallet = await encrypt(recoverValue, walletKey.toString());
         if (encWallet === '') {
             throw new Error('Failed to encrypt wallet data.');
         }
@@ -567,7 +573,7 @@ export const writeWalletSecretOnly = async (name: string, password: string, reco
             throw new Error('Failed to write wallet data.');
         }
 
-        const verified = getRecoverValueFromEncryptedPayload(written.password, walletKey.toString());
+        const verified = await getRecoverValueFromEncryptedPayload(written.password, walletKey.toString());
         if (verified.recoverValue !== recoverValue) {
             throw new Error('Wallet write verification failed.');
         }

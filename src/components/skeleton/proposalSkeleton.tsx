@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
-import { BoxColor, DividerColor } from '@/constants/theme';
-import ContentLoader, { Rect } from 'react-content-loader/native';
-import { StyleSheet } from 'react-native';
+import { BoxColor } from '@/constants/theme';
+import { StyleSheet, View } from 'react-native';
+
+import SkeletonBox from './skeletonBox';
 
 interface IProps {
     volumes: number;
@@ -13,16 +14,9 @@ const ProposalSkeleton = ({ volumes }: IProps) => {
         <Fragment>
             {skeleton.map((item, index) => {
                 return (
-                    <ContentLoader
-                        key={index}
-                        speed={0.8}
-                        animate={true}
-                        foregroundColor={DividerColor}
-                        backgroundColor={BoxColor}
-                        style={styles.item}
-                    >
-                        <Rect x="0" y="0" rx="4" ry="4" width="100%" height={'100%'} />
-                    </ContentLoader>
+                    <View key={index} style={styles.item}>
+                        <SkeletonBox style={StyleSheet.absoluteFill} backgroundColor={BoxColor} borderRadius={4} />
+                    </View>
                 );
             })}
         </Fragment>

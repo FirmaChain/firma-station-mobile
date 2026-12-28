@@ -144,13 +144,7 @@ const Validator = ({ validatorAddress }: IProps) => {
         }
     };
 
-    useInterval(
-        () => {
-            refreshStates();
-        },
-        dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
-        true
-    );
+    useInterval(refreshStates, dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null, true);
 
     const handleMoveToWeb = (uri: string) => {
         navigation.navigate(Screens.WebScreen, { uri: uri });

@@ -1,9 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DATA_RELOAD_INTERVAL, PROPOSAL_NOT_REGISTERED } from '@/constants/common';
 import { BgColor, TextDarkGrayColor } from '@/constants/theme';
 import { Screens, StackParamList } from '@/navigators/appRoutes';
 import { CommonActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
+import { singleFlight } from '@/util/readRetry';
 import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -20,8 +21,10 @@ const Governance = () => {
     const navigation: ScreenNavgationProps = useNavigation();
     const isFocused = useIsFocused();
 
-    const { dataLoadStatus, isNetworkChanged, connect, appState } = useAppSelector((state) => state.common);
-    const { contentVolume } = useAppSelector((state) => state.storage);
+    const { dataLoadStatus, isNetworkChanged, connect, appState, lockStation, scrollToTop } = useAppSelector((state) => state.common);
+    const { contentVolume, network } = useAppSelector((state) => state.storage);
+    const { address } = useAppSelector((state) => state.wallet);
+    const flatListRef = useRef<FlatList<IProposalItemState>>(null);
 
     const { governanceState, handleGovernanceListPolling } = useGovernanceList();
     const [refreshing, setRefreshing] = useState(false);
@@ -38,14 +41,18 @@ const Governance = () => {
         [navigation]
     );
 
-    const refreshStates = useCallback(async () => {
-        try {
-            await handleGovernanceListPolling();
-        } catch (error) {
-            CommonActions.handleDataLoadStatus(dataLoadStatus + 1);
-            console.log(error);
-        }
-    }, [dataLoadStatus, handleGovernanceListPolling]);
+    const refreshStates = useCallback(
+        () =>
+            singleFlight(JSON.stringify(['governance', network, address]), async () => {
+                try {
+                    await handleGovernanceListPolling();
+                } catch (error) {
+                    CommonActions.handleDataLoadStatus(dataLoadStatus + 1);
+                    console.log(error);
+                }
+            }),
+        [address, dataLoadStatus, handleGovernanceListPolling, network]
+    );
 
     const onRefresh = useCallback(async () => {
         try {
@@ -56,21 +63,22 @@ const Governance = () => {
         }
     }, [refreshStates]);
 
-    const isAppActive = appState === 'active';
+    const eligible = isFocused && appState === 'active' && connect && !lockStation && !isNetworkChanged;
+    const refreshRef = useRef(refreshStates);
+    refreshRef.current = refreshStates;
 
-    useInterval(
-        () => {
-            refreshStates();
-        },
-        isAppActive && dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null,
-        true
-    );
+    useInterval(refreshStates, eligible && dataLoadStatus > 0 ? DATA_RELOAD_INTERVAL : null, true);
 
     useEffect(() => {
-        if (isFocused && isNetworkChanged === false && isAppActive) {
-            refreshStates();
+        if (eligible) void refreshRef.current();
+    }, [eligible, network, address]);
+
+    useEffect(() => {
+        if (isFocused && scrollToTop) {
+            flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+            CommonActions.handleScrollToTop(false);
         }
-    }, [isFocused, isNetworkChanged, isAppActive, refreshStates]);
+    }, [isFocused, scrollToTop]);
 
     const listData = governanceState.list;
     const isListReady = proposalVolumes !== null;
@@ -107,6 +115,7 @@ const Governance = () => {
         <View style={styles.container}>
             {connect && isNetworkChanged === false && isListReady && (
                 <FlatList
+                    ref={flatListRef}
                     data={isLoadingList ? [] : listData}
                     keyExtractor={keyExtractor}
                     renderItem={renderItem}

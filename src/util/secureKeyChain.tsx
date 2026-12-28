@@ -15,7 +15,7 @@ export const removeChain = async (key: string) => {
 };
 
 export const hasChain = async (key: string) => {
-    const chain = await Keychain.hasInternetCredentials(key);
+    const chain = await Keychain.hasInternetCredentials({ server: key });
     return chain;
 };
 

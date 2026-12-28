@@ -36,17 +36,28 @@ yarn android
 
 For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Use Ruby **4.0.5**, pinned in `.ruby-version` and read by `Gemfile`, for local development and CI. Activate it with your Ruby version manager before installing gems. For example, with mise's shell integration already activated:
 
 ```sh
-bundle install
+mise install ruby@4.0.5
+mise shell ruby@4.0.5
+ruby --version
+```
+
+Install the Bundler version recorded in `Gemfile.lock`, then install the locked CocoaPods dependencies from the repository root. CocoaPods is pinned to **1.17.0**, matching `ios/Podfile.lock`:
+
+```sh
+gem install bundler -v 4.0.3
+bundle _4.0.3_ install
 ```
 
 Then, and every time you update your native dependencies, run:
 
 ```sh
-bundle exec pod install
+(cd ios && bundle exec pod install)
 ```
+
+CI should activate the same Ruby version and run `BUNDLE_FROZEN=true bundle install`, followed by `(cd ios && bundle exec pod install --deployment)`, to detect unintended dependency changes. Do not use the macOS system Ruby or an unbundled `pod` command.
 
 For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
 
@@ -81,6 +92,12 @@ You've successfully run and modified your React Native App. :partying_face:
 
 - If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
 - If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+
+# Maintenance
+
+- [Dependency support and upgrade audit](docs/dependency-support-and-upgrade-audit.md): confirmed end-of-life components, upgrade candidates, compatibility constraints, and validation gates (reviewed December 1, 2026).
+
+- [SwiftPM native module readiness](docs/swiftpm-native-module-readiness.md): installed Podspec-only packages, existing SwiftPM manifests, and native migration gates.
 
 # Troubleshooting
 

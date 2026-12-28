@@ -1,4 +1,4 @@
-import React, { Fragment, useMemo, useRef, useState } from 'react';
+import React, { Fragment, useCallback, useMemo, useRef, useState } from 'react';
 import { CW_REMOVE_WARN_TEXT, CW20_NOT_EXIST, CW20_REMOVE_SUCCESS, EXPLORER_URL } from '@/constants/common';
 import {
     BgColor,
@@ -22,12 +22,11 @@ import { useAppSelector } from '@/redux/hooks';
 import { ICWContractsState } from '@/redux/types';
 import { easeInAndOutCustomAnim, fadeIn, fadeOut } from '@/util/animation';
 import { convertAmount } from '@/util/common';
-import FastImage, { Source } from '@d11/react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import ReorderableList, { reorderItems, useReorderableDrag } from 'react-native-reorderable-list';
+import { Animated, Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
+import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import Toast from 'react-native-toast-message';
 
 import { ForwardArrow, MenuIcon, RemoveIcon } from '@/components/icon/icon';
@@ -63,7 +62,6 @@ const CW20Item = ({
     handleRemoveItemSelect,
     removeContract
 }: CW20ItemProps) => {
-    const drag = useReorderableDrag();
     const navigation: ScreenNavgationProps = useNavigation();
     const fadeAnimForRemove = useRef(new Animated.Value(0)).current;
 
@@ -78,11 +76,11 @@ const CW20Item = ({
         }
     }, [removeItemAddr, fadeAnimForRemove, item?.address]);
 
-    const getImageSource = (value: string | Source): Source => {
+    const getImageSource = (value: string | ImageSourcePropType): ImageSourcePropType => {
         if (typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))) {
-            return { uri: value, priority: FastImage.priority.low };
+            return { uri: value };
         } else {
-            return value as Source;
+            return value as ImageSourcePropType;
         }
     };
 
@@ -117,16 +115,18 @@ const CW20Item = ({
                 <View style={styles.item}>
                     <View style={[styles.contentBox, { paddingVertical: 6 }]}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
-                            <FastImage style={styles.thumbnail} resizeMode="contain" source={getImageSource(item.imgURI)} />
+                            <Image style={styles.thumbnail} resizeMode="contain" source={getImageSource(item.imgURI)} />
                             <Text numberOfLines={1} ellipsizeMode="middle" style={styles.nameText}>
                                 {item.name}
                             </Text>
                         </View>
                         <Animated.View>
                             {isEdit ? (
-                                <TouchableOpacity onLongPress={drag}>
-                                    <MenuIcon size={24} color={WhiteColor} />
-                                </TouchableOpacity>
+                                <Sortable.Handle>
+                                    <View style={styles.dragHandle}>
+                                        <MenuIcon size={24} color={WhiteColor} />
+                                    </View>
+                                </Sortable.Handle>
                             ) : (
                                 <ForwardArrow size={24} color={'transparent'} />
                             )}
@@ -199,10 +199,11 @@ const CW20List = ({ isEdit, data }: IProps) => {
     const { address } = useAppSelector((state) => state.wallet);
     const { network, cw20Contracts } = useAppSelector((state) => state.storage);
 
+    const scrollRef = useAnimatedRef<Reanimated.ScrollView>();
     const fadeAnim = useRef(new Animated.Value(0)).current;
 
     const nonExist20StoreValue = Boolean(cw20Contracts === undefined || cw20Contracts[address] === undefined);
-    const { handleUpdateCW20WholeData } = useCWContext();
+    const { handleUpdateCW20WholeData, queryKey } = useCWContext();
 
     const [removeItemAddr, setRemoveItemAddr] = useState<string>('');
 
@@ -217,7 +218,7 @@ const CW20List = ({ isEdit, data }: IProps) => {
 
     const removeContract = (removeAddress: string) => {
         const newData: ICW20ContractState[] = initialData.filter((_item) => _item.address.toLowerCase() !== removeAddress.toLowerCase());
-        handleUpdateCW20WholeData(newData);
+        handleUpdateCW20WholeData(newData, queryKey);
 
         if (nonExist20StoreValue) {
             StorageActions.handleCW20Contracts({ ...cw20Contracts, [address]: [] });
@@ -261,7 +262,7 @@ const CW20List = ({ isEdit, data }: IProps) => {
 
     const recreateList = (data: ICW20ContractState[]) => {
         const newCWData = data.map((item) => ({ ...item }));
-        handleUpdateCW20WholeData(newCWData);
+        handleUpdateCW20WholeData(newCWData, queryKey);
 
         // update redux after context state is being updated
         setTimeout(() => {
@@ -287,6 +288,26 @@ const CW20List = ({ isEdit, data }: IProps) => {
         return cw20Contracts[address].filter((one) => one.network.toLowerCase() === network.toLowerCase());
     }, [address, cw20Contracts, network]);
 
+    const keyExtractor = useCallback((item: ICW20ContractState) => item.address, []);
+
+    const renderItem: SortableGridRenderItem<ICW20ContractState> = ({ item, index }) => (
+        <CW20Item
+            item={item}
+            isLastItem={index >= data.length - 1}
+            isEdit={isEdit}
+            fadeAnim={fadeAnim}
+            animationState={AnimationState}
+            removeItemAddr={removeItemAddr}
+            handleRemoveItemSelect={handleRemoveItemSelect}
+            removeContract={removeContract}
+        />
+    );
+
+    const handleDragEnd: SortableGridDragEndCallback<ICW20ContractState> = ({ data: reordered, fromIndex, toIndex }) => {
+        if (fromIndex === toIndex) return;
+        recreateList(reordered);
+    };
+
     return (
         <View style={styles.container}>
             {nonExist20StoreValue || currentNetworkContracts.length === 0 ? (
@@ -299,31 +320,24 @@ const CW20List = ({ isEdit, data }: IProps) => {
                             <Text style={{ color: PointLightColor }}> {currentNetworkContracts.length}</Text>
                         </Text>
                     </View>
-                    <GestureHandlerRootView style={{ backgroundColor: BgColor, paddingBottom: 80 }}>
-                        <ReorderableList
-                            data={initialData}
-                            style={{ maxHeight: 99999 }}
-                            renderItem={({ item, index }) => (
-                                <CW20Item
-                                    item={item}
-                                    isLastItem={index >= initialData.length - 1}
-                                    isEdit={isEdit}
-                                    fadeAnim={fadeAnim}
-                                    animationState={AnimationState}
-                                    removeItemAddr={removeItemAddr}
-                                    handleRemoveItemSelect={handleRemoveItemSelect}
-                                    removeContract={removeContract}
-                                />
-                            )}
-                            scrollEnabled={true}
-                            dragEnabled={isEdit}
-                            keyExtractor={(item) => item.address}
-                            onReorder={({ from, to }) => {
-                                if (from === to) return;
-                                recreateList(reorderItems(initialData, from, to));
-                            }}
+                    <Reanimated.ScrollView
+                        ref={scrollRef}
+                        style={{ flex: 1, backgroundColor: BgColor }}
+                        contentContainerStyle={{ paddingBottom: 80 }}
+                    >
+                        <Sortable.Grid
+                            columns={1}
+                            strategy="insert"
+                            customHandle
+                            sortEnabled={isEdit}
+                            dragActivationDelay={0}
+                            data={data}
+                            keyExtractor={keyExtractor}
+                            renderItem={renderItem}
+                            scrollableRef={scrollRef}
+                            onDragEnd={handleDragEnd}
                         />
-                    </GestureHandlerRootView>
+                    </Reanimated.ScrollView>
                 </Fragment>
             )}
         </View>
@@ -376,18 +390,6 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: TextColor
     },
-    nftsCountBox: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        height: 30
-    },
-    thumbnailWrap: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-        paddingHorizontal: 4
-    },
     thumbnail: {
         width: 30,
         height: 30,
@@ -402,6 +404,9 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         color: TextDisableColor
+    },
+    dragHandle: {
+        padding: 4
     },
     removeConfirmBox: {
         flexDirection: 'row',

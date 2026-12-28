@@ -57,7 +57,7 @@ const DappServiceRegistModal = () => {
                     setService(QRData.service);
 
                     const result = await getDAppServiceId(walletName);
-                    const service: IKeyValue = JSON.parse(result);
+                    const service: IKeyValue = JSON.parse(result || '{}');
                     setStorageServiceData(service === undefined ? [] : service);
                     const exist = isStoragedServiceId(service);
                     setServiceRegistered(exist);

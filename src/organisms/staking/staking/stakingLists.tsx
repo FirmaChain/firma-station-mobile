@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { BgColor, BoxColor, DisableColor, InputPlaceholderColor, Lato, TextColor, WhiteColor } from '@/constants/theme';
+import React, { useCallback, useEffect, useState } from 'react';
+import { BgColor, DisableColor, InputPlaceholderColor, Lato, TextColor, WhiteColor } from '@/constants/theme';
 import { CommonActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
 import { wait } from '@/util/common';
@@ -17,9 +17,12 @@ interface IProps {
     isRefresh: boolean;
     handleIsRefresh: (refresh: boolean) => void;
     navigateValidator: (address: string) => void;
+    refresh: () => Promise<void>;
+    visible: boolean;
+    header: React.ReactNode;
 }
 
-const StakingLists = ({ isRefresh, handleIsRefresh, navigateValidator }: IProps) => {
+const StakingLists = ({ isRefresh, handleIsRefresh, navigateValidator, refresh, visible, header }: IProps) => {
     const { dataLoadStatus } = useAppSelector((state) => state.common);
 
     const isFocused = useIsFocused();
@@ -93,7 +96,13 @@ const StakingLists = ({ isRefresh, handleIsRefresh, navigateValidator }: IProps)
     }, [delegationState, redelegationState, undelegationState]);
 
     return (
-        <View style={styles.listContainer}>
+        <ValidatorList
+            isRefresh={isRefresh}
+            handleIsRefresh={handleIsRefresh}
+            navigateValidator={navigateValidator}
+            refresh={refresh}
+            showValidators={visible && !dataLoading && tab === 2}
+            header={visible ? <>{header}<View style={styles.listContainer}>
             {dataLoading ? (
                 <StakingSkeleton />
             ) : (
@@ -136,19 +145,17 @@ const StakingLists = ({ isRefresh, handleIsRefresh, navigateValidator }: IProps)
                                 navigateValidator={navigateValidator}
                             />
                         )}
-                        {tab === 2 && (
-                            <ValidatorList isRefresh={isRefresh} handleIsRefresh={handleIsRefresh} navigateValidator={navigateValidator} />
-                        )}
                     </View>
                 </>
             )}
-        </View>
+        </View></> : null}
+        />
     );
 };
 
 const styles = StyleSheet.create({
     listContainer: {
-        paddingVertical: 15,
+        paddingTop: 15,
         paddingHorizontal: 20,
         flex: 1
     },

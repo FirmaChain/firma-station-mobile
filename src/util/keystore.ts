@@ -3,12 +3,12 @@ import { decryptV2, encryptV2, isV2EncryptedEnvelope } from './keystoreV2';
 
 export { decryptLegacy, decryptV2, encryptLegacy, encryptV2, getRandomKey, isV2EncryptedEnvelope, keyEncrypt };
 
-export const encrypt = (originalMessage: string, pass: string): string => {
+export const encrypt = (originalMessage: string, pass: string): Promise<string> => {
     // maybeLogEncryptionPerformance(originalMessage, pass);
     return encryptV2(originalMessage, pass);
 };
 
-export const decrypt = (encryptedMessage: string, pass: string): any => {
+export const decrypt = async (encryptedMessage: string, pass: string): Promise<string> => {
     if (isV2EncryptedEnvelope(encryptedMessage)) {
         return decryptV2(encryptedMessage, pass);
     }

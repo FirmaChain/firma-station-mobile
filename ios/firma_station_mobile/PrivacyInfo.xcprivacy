@@ -6,12 +6,10 @@
 	<array>
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
-				<string>CA92.1</string>
-				<string>1C8F.1</string>
-				<string>C56D.1</string>
+				<string>85F4.1</string>
 			</array>
 		</dict>
 		<dict>
@@ -32,10 +30,12 @@
 		</dict>
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
-				<string>85F4.1</string>
+				<string>1C8F.1</string>
+				<string>C56D.1</string>
+				<string>CA92.1</string>
 			</array>
 		</dict>
 	</array>

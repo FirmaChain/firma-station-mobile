@@ -25,6 +25,8 @@ import {
 } from '@/util/firma';
 import { DelegationInfo, FirmaUtil, PoolDataType, SlashingParam, ValidatorDataType } from '@firmachain/firma-js';
 
+const EMPTY_VALIDATOR_PROFILES: IValidatorProfileInfo[] = [];
+
 export interface IValidatorState {
     validatorAddress: string;
     validatorAvatar: string;
@@ -137,8 +139,8 @@ export interface IGrantState {
 
 export interface IStakingState {
     available: number;
-    delegated: number;
-    undelegate: number;
+    delegated: string | number;
+    undelegate: string | number;
     stakingReward: number;
 }
 
@@ -161,7 +163,7 @@ export const useDelegationData = () => {
 
     const validatorsAvatarList: IValidatorProfileInfo[] = Array.isArray(validatorsProfile?.profileInfos)
         ? validatorsProfile.profileInfos
-        : [];
+        : EMPTY_VALIDATOR_PROFILES;
 
     const handleDelegationPolling = async () => {
         await handleValidators();
@@ -392,8 +394,8 @@ export const useStakingData = () => {
         if (walletAddress === '' || walletAddress === undefined) {
             return setStakingState({
                 available: 0,
-                delegated: 0,
-                undelegate: 0,
+                delegated: '0',
+                undelegate: '0',
                 stakingReward: 0
             });
         }
@@ -458,12 +460,13 @@ export const useValidatorData = () => {
 
     const validatorsAvatarList: IValidatorProfileInfo[] = Array.isArray(validatorsProfile?.profileInfos)
         ? validatorsProfile.profileInfos
-        : [];
+        : EMPTY_VALIDATOR_PROFILES;
 
     const handleValidatorsState = useCallback(async () => {
         try {
             const [validatorListResponse, commonState, signingInfos] = await Promise.all([getValidators(), getCommonState(), getSigningInfos()]);
 
+            const signingInfoByAddress = new Map(signingInfos.map((info) => [info.address, info]));
             const list = validatorListResponse
                 .filter((validator: ValidatorDataType) => {
                     const jailed = validator.jailed;
@@ -476,7 +479,7 @@ export const useValidatorData = () => {
                     const consensusPubkey = validator.consensus_pubkey;
                     const pubkey = consensusPubkey.key;
                     const valconsAddr = FirmaUtil.getValConsAddressFromAccAddress(pubkey);
-                    const signingInfo = signingInfos.find((info) => info.address === valconsAddr);
+                    const signingInfo = signingInfoByAddress.get(valconsAddr);
 
                     const jailed = validator.jailed;
                     const status = getValidatorStatus(validator.status);
@@ -541,7 +544,7 @@ export const useValidatorData = () => {
         } catch (error) {
             console.log(error);
         }
-    }, [validator, validatorsAvatarList]);
+    }, [validator, validatorsAvatarList, network]);
 
     useEffect(() => {
         handleValidatorsState();
@@ -675,7 +678,7 @@ export const useValidatorDataFromAddress = (validatorAddress: string) => {
         } catch (error) {
             console.log(error);
         }
-    }, [validatorAddress, validatorsProfile]);
+    }, [validatorAddress, validatorsProfile, network]);
 
     const handleValidatorPolling = async () => {
         try {

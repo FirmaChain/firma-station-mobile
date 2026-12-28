@@ -115,7 +115,8 @@ const ValidationModal = ({ type, open, setOpenModal, validationHandler }: IProps
                         }
 
                         if (result) {
-                            const w = decrypt(result.password, key);
+                            const w = await decrypt(result.password, key);
+                            if (requestId !== validationRequestIdRef.current) return;
                             setActive(w !== '');
                         }
                     } catch (error) {
@@ -151,11 +152,11 @@ const ValidationModal = ({ type, open, setOpenModal, validationHandler }: IProps
         validatePassword(val, requestId);
     };
 
-    let isProcessing = false;
+    const isProcessing = useRef(false);
     const handleValidation = async (viaBioAuth: boolean) => {
+        if (isProcessing.current) return;
+        isProcessing.current = true;
         try {
-            if (isProcessing === true) return;
-            isProcessing = true;
 
             let passwordFromBio = '';
             if (viaBioAuth) {
@@ -164,14 +165,12 @@ const ValidationModal = ({ type, open, setOpenModal, validationHandler }: IProps
                     passwordFromBio = await getPasswordViaBioAuth();
                 } else {
                     easeInAndOutAnim();
-                    isProcessing = false;
                     setDimActive(false);
                     return;
                 }
             }
             const validatedPassword = active ? password : '';
             const result = viaBioAuth ? passwordFromBio : validatedPassword;
-            isProcessing = false;
             validationHandler(result);
             if (type === 'transaction') {
                 handleModal(false);
@@ -182,6 +181,8 @@ const ValidationModal = ({ type, open, setOpenModal, validationHandler }: IProps
                 text1: String(error)
             });
             handleModal(false);
+        } finally {
+            isProcessing.current = false;
         }
     };
 

@@ -118,7 +118,7 @@ const DelegationBox = ({ walletName, validatorAddress, stakingState, delegations
             setAvailableButtonActive(stakingState.available > 0);
             setRewardButtonActive(stakingState.stakingReward > 0);
             setRedelegateButtonActive(delegations > 0);
-            setUndelegateButtonActive(stakingState.delegated > 0);
+            setUndelegateButtonActive(Number(stakingState.delegated) > 0);
         }
     }, [stakingState, delegations]);
 
@@ -281,10 +281,6 @@ const styles = StyleSheet.create({
         backgroundColor: DividerColor,
         marginVertical: 20
     },
-    icon_arrow: {
-        width: 24,
-        height: 24
-    }
 });
 
 export default DelegationBox;

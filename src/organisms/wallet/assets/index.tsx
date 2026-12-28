@@ -31,8 +31,6 @@ type ScreenNavgationProps = StackNavigationProp<StackParamList, Screens.Assets>;
 
 const Assets = () => {
     const { addCWContractModal } = useAppSelector((state) => state.modal);
-    const { cw20Contracts, cw721Contracts } = useAppSelector((state) => state.storage);
-    const { address } = useAppSelector((state) => state.wallet);
 
     const navigation: ScreenNavgationProps = useNavigation();
     const { cw20Data, cw721Data } = useCWContext();
@@ -41,12 +39,12 @@ const Assets = () => {
     const { handleCW20ContractsInfo } = useCW20();
 
     useEffect(() => {
-        handleCW20ContractsInfo();
-    }, [cw20Contracts]);
+        void handleCW20ContractsInfo().catch(console.error);
+    }, [handleCW20ContractsInfo]);
 
     useEffect(() => {
-        handleCW721ContractsInfo();
-    }, [cw721Contracts, address]);
+        void handleCW721ContractsInfo().catch(console.error);
+    }, [handleCW721ContractsInfo]);
 
     const [tab, setTab] = useState(0);
     const [isEdit, setIsEdit] = useState(false);
@@ -140,7 +138,7 @@ const styles = StyleSheet.create({
         backgroundColor: BgColor
     },
     listContainer: {
-        height: '100%',
+        flex: 1,
         paddingVertical: 15,
         backgroundColor: BoxColor,
         position: 'relative'

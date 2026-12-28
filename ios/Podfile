@@ -52,12 +52,19 @@ target 'firma_station_mobile' do
 
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |build_config|
+        # Align pod deployment targets to the app floor (15.5) to avoid Xcode
+        # warnings/errors from pods declaring older minimums. Remove only if all
+        # pods declare >= 15.5 natively.
         deployment_target = build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
         deployment_target = deployment_target.to_s.strip
         if deployment_target.empty? || Gem::Version.new(deployment_target) < Gem::Version.new('15.5')
           build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
         end
 
+        # Workaround for Xcode/Clang consteval failures when fmt is compiled from
+        # source (e.g. with prebuilt ReactNativeDependencies disabled). On RN 0.88+
+        # default prebuilt builds, fmt is a facade pod and this block is a no-op;
+        # safe to remove once source-build fmt compatibility is verified on clean CI.
         if target.name == 'fmt'
           build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'gnu++17'
 
@@ -68,6 +75,24 @@ target 'firma_station_mobile' do
           definitions << 'FMT_USE_CONSTEVAL=0' unless definitions.include?('FMT_USE_CONSTEVAL=0')
           build_config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] = definitions
         end
+      end
+    end
+
+    # Keep aggregated PrivacyInfo.xcprivacy entries in deterministic key order
+    # so pod target ordering changes do not create noisy diffs.
+    privacy_manifest_path = File.join(__dir__, 'firma_station_mobile', 'PrivacyInfo.xcprivacy')
+    if File.exist?(privacy_manifest_path)
+      privacy_info = Xcodeproj::Plist.read_from_path(privacy_manifest_path)
+      if privacy_info.is_a?(Hash) && privacy_info['NSPrivacyAccessedAPITypes'].is_a?(Array)
+        privacy_info['NSPrivacyAccessedAPITypes'] = privacy_info['NSPrivacyAccessedAPITypes']
+          .map do |entry|
+            if entry.is_a?(Hash) && entry['NSPrivacyAccessedAPITypeReasons'].is_a?(Array)
+              entry = entry.merge('NSPrivacyAccessedAPITypeReasons' => entry['NSPrivacyAccessedAPITypeReasons'].uniq.sort)
+            end
+            entry
+          end
+          .sort_by { |entry| entry.is_a?(Hash) ? entry['NSPrivacyAccessedAPIType'].to_s : '' }
+        Xcodeproj::Plist.write_to_path(privacy_info, privacy_manifest_path)
       end
     end
 

@@ -1,5 +1,5 @@
 import { Buffer } from '@craftzdog/react-native-buffer';
-import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes } from 'react-native-quick-crypto';
+import { createCipheriv, createDecipheriv, pbkdf2, randomBytes } from 'react-native-quick-crypto';
 
 const V2_ITERATIONS = 100_000;
 const V2_MIN_ITERATIONS = 1_000;
@@ -19,11 +19,20 @@ interface IEncryptV2Envelope {
     ct: string;
 }
 
-export const encryptV2 = (originalMessage: string, pass: string): string => {
+const deriveKey = (pass: string, salt: Buffer, iterations: number): Promise<Buffer> =>
+    new Promise((resolve, reject) => {
+        pbkdf2(pass, salt, iterations, V2_KEY_BYTES, 'sha256', (error, key) => {
+            if (error) reject(error);
+            else if (!key) reject(new Error('Key derivation returned no key.'));
+            else resolve(key);
+        });
+    });
+
+export const encryptV2 = async (originalMessage: string, pass: string): Promise<string> => {
     try {
         const salt = randomBytes(V2_SALT_BYTES);
         const iv = randomBytes(V2_IV_BYTES);
-        const key = pbkdf2Sync(pass, salt, V2_ITERATIONS, V2_KEY_BYTES, 'sha256');
+        const key = await deriveKey(pass, salt, V2_ITERATIONS);
 
         const cipher = createCipheriv('aes-256-gcm', key, iv);
         const encryptedBuffer = Buffer.concat([cipher.update(originalMessage, 'utf8'), cipher.final()]);
@@ -46,7 +55,7 @@ export const encryptV2 = (originalMessage: string, pass: string): string => {
     }
 };
 
-export const decryptV2 = (encryptedMessage: string, pass: string): string => {
+export const decryptV2 = async (encryptedMessage: string, pass: string): Promise<string> => {
     try {
         const payload = parseEncryptV2Envelope(encryptedMessage);
         if (payload === null) {
@@ -58,7 +67,7 @@ export const decryptV2 = (encryptedMessage: string, pass: string): string => {
         const tag = Buffer.from(payload.tag, 'base64');
         const cipherText = Buffer.from(payload.ct, 'base64');
 
-        const key = pbkdf2Sync(pass, salt, payload.iter, V2_KEY_BYTES, 'sha256');
+        const key = await deriveKey(pass, salt, payload.iter);
         const decipher = createDecipheriv('aes-256-gcm', key, iv);
         decipher.setAuthTag(tag);
 

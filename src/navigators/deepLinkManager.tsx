@@ -131,10 +131,12 @@ const DeepLinkManager = () => {
     const getProjectId = async () => {
         try {
             const result = await getDAppProjectIdList(walletName, network);
-            return JSON.parse(result);
+            if (!result) return [];
+            const parsed = JSON.parse(result);
+            return Array.isArray(parsed) ? parsed : [];
         } catch (error) {
             console.log(error);
-            return null;
+            return [];
         }
     };
 
@@ -191,7 +193,7 @@ const DeepLinkManager = () => {
             const projectId = QRData.projectMetaData === undefined ? '' : QRData.projectMetaData.projectId;
             const idList = await getProjectId();
 
-            const list = idList ? idList : [];
+            const list = Array.isArray(idList) ? idList : [];
 
             if (list.includes(projectId)) {
                 ModalActions.handleModalData({ ...QRData, loadingRequestId });

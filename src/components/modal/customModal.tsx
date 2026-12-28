@@ -2,6 +2,7 @@ import React, { ReactNode, useCallback, useEffect, useRef, useState } from 'reac
 import { BgColor, BoxColor } from '@/constants/theme';
 import { useAppSelector } from '@/redux/hooks';
 import { Dimensions, EmitterSubscription, Keyboard, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -180,7 +181,7 @@ const CustomModal = ({
             statusBarTranslucent
             navigationBarTranslucent={Platform.OS === 'android'}
         >
-            <View style={styles.root}>
+            <GestureHandlerRootView style={styles.root}>
                 {!fade && <Animated.View pointerEvents="none" style={[styles.dimmedBackground, backdropAnimatedStyle]} />}
 
                 <Pressable style={styles.backdrop} onPress={closeModal} />
@@ -188,11 +189,9 @@ const CustomModal = ({
                 {toastInModal && <CustomToast />}
 
                 <Animated.View style={[styles.sheet, sheetAnimatedStyle, { backgroundColor: bgColor }]}>
-                    <Pressable style={styles.modalBox} onPress={Keyboard.dismiss}>
-                        {children}
-                    </Pressable>
+                    <View style={styles.modalBox}>{children}</View>
                 </Animated.View>
-            </View>
+            </GestureHandlerRootView>
         </Modal>
     );
 };

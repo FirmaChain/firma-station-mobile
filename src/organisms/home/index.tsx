@@ -67,7 +67,7 @@ const Home = ({ title, loadingRequestId }: IProps) => {
 
     useEffect(() => {
         verifyWallet();
-    }, [walletJson]);
+    }, [verifyWallet]);
 
     useEffect(() => {
         CommonActions.endLoadingProgress(loadingRequestId);
@@ -77,8 +77,11 @@ const Home = ({ title, loadingRequestId }: IProps) => {
         CommonActions.handleLockStation(false);
         CommonActions.handleAppPausedTime('');
         CommonActions.handleLoggedIn(true);
-        getWalletJsonData();
     }, []);
+
+    useEffect(() => {
+        void getWalletJsonData().catch(console.error);
+    }, [getWalletJsonData]);
 
     return (
         <TabContainer

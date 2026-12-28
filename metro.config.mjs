@@ -23,13 +23,14 @@ const config = {
     resolver: {
         assetExts: assetExts.filter((ext) => ext !== 'svg'),
         sourceExts: [...sourceExts, 'svg'],
-        extraNodeModules: {
-            fs: require.resolve('react-native-fs') //! Required
-        },
         resolveRequest: (context, moduleName, platform) => {
             if (moduleName === 'crypto') {
                 // when importing crypto, resolve to react-native-quick-crypto
                 return context.resolveRequest(context, 'react-native-quick-crypto', platform);
+            }
+            if (moduleName === 'fs') {
+                // Stub Node's fs module imported by unused @firmachain/firma-js file helpers
+                return { type: 'empty' };
             }
             // otherwise chain to the standard Metro resolver.
             return context.resolveRequest(context, moduleName, platform);

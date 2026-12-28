@@ -34,7 +34,7 @@ const DappSignModal = () => {
     const [description, setDescription] = useState(DAPP_SIGNATURE_REQUEST_DESCRIPTION);
 
     const [chainID, setChainId] = useState('');
-    const [userSession, setUserSession] = useState(null);
+    const [userSession, setUserSession] = useState<string | null>(null);
 
     const isVisible = useMemo(() => {
         return dappSignModal;
@@ -107,7 +107,7 @@ const DappSignModal = () => {
                 if (QRData.signParams.info !== '') {
                     setDescription(QRData.signParams.info);
                 }
-            } catch (error) {
+            } catch {
                 handleModal(false);
             }
         }

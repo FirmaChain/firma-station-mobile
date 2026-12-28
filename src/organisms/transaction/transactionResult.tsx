@@ -1,4 +1,4 @@
-import { EXPLORER_URL } from '@/constants/common';
+import { CHAIN_NETWORK } from '@/../config';
 import { BgColor, Lato, PointLightColor, TextAddressColor, TextColor, TextGrayColor, TextWarnColor } from '@/constants/theme';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -8,35 +8,44 @@ import { FailCircle, SuccessCircle } from '@/components/icon/icon';
 import { IResultState } from '.';
 
 interface IProps {
+    status: 'confirmed' | 'failed' | 'unknown';
     result: IResultState;
+    network: string;
     handleExplorer: (uri: string) => void;
     handleBack: () => void;
 }
 
-const TransactionResult = ({ result, handleExplorer, handleBack }: IProps) => {
-    const convertTransactionCodeToText = (code: number) => {
-        if (code === 0) return 'Transaction Success';
-        if (code === 1) return 'Sign Success';
-        return 'Transaction Failed';
-    };
+const TransactionResult = ({ status, result, network, handleExplorer, handleBack }: IProps) => {
+    const isSignature = result.code === 1 && result.result === 'Signature is completed.';
+    const isSuccess = status === 'confirmed';
+    const hasHash = isSuccess && !isSignature && !!result.result;
+    const resultText =
+        status === 'unknown'
+            ? 'Transaction Status Unknown'
+            : status === 'failed'
+              ? 'Transaction Failed'
+              : isSignature
+                ? 'Sign Success'
+                : 'Transaction Success';
 
     return (
         <View style={styles.container}>
             <View style={[styles.resultBox, { flex: 1, justifyContent: 'center', alignItems: 'center' }]}>
-                {result.code === -1 ? <FailCircle size={45} color={TextWarnColor} /> : <SuccessCircle size={45} color={PointLightColor} />}
-                <Text style={[styles.result, { color: result.code === -1 ? TextWarnColor : PointLightColor }]}>
-                    {convertTransactionCodeToText(result.code)}
-                </Text>
+                {!isSuccess ? <FailCircle size={45} color={TextWarnColor} /> : <SuccessCircle size={45} color={PointLightColor} />}
+                <Text style={[styles.result, { color: !isSuccess ? TextWarnColor : PointLightColor }]}>{resultText}</Text>
+                {status === 'unknown' && (
+                    <Text style={styles.hash}>The transaction may have been broadcast. Check the explorer before retrying.</Text>
+                )}
                 <View style={styles.resultWrapper}>
-                    {result.code === 0 && <Text style={[styles.hash, { color: TextGrayColor }]}>HASH: </Text>}
+                    {hasHash && <Text style={[styles.hash, { color: TextGrayColor }]}>HASH: </Text>}
                     <TouchableOpacity
-                        disabled={result.code !== 0}
-                        onPress={() => handleExplorer(EXPLORER_URL() + '/transactions/' + result.result)}
+                        disabled={!hasHash}
+                        onPress={() => handleExplorer(CHAIN_NETWORK[network].EXPLORER + '/transactions/' + result.result)}
                     >
                         <Text
-                            numberOfLines={result.code === -1 ? 10 : 1}
+                            numberOfLines={!isSuccess ? 10 : 1}
                             ellipsizeMode={'middle'}
-                            style={[styles.hash, { color: result.code === 0 ? TextAddressColor : TextColor, paddingHorizontal: 5 }]}
+                            style={[styles.hash, { color: hasHash ? TextAddressColor : TextColor, paddingHorizontal: 5 }]}
                         >
                             {result.result}
                         </Text>

@@ -43,7 +43,7 @@ export const convertAmount = ({
     decimal?: number | null;
 }) => {
     if (decimal === null) {
-        if (isUfct) return convertCurrent(makeDecimalPoint(convertToFctNumber(value), point));
+        if (isUfct) return convertCurrent(makeDecimalPoint(convertAmountByDecimal(value, 6), point));
         return convertCurrent(makeDecimalPoint(value, point));
     } else {
         return convertCurrent(makeDecimalPoint(convertAmountByDecimal(value, decimal), point));
@@ -51,7 +51,9 @@ export const convertAmount = ({
 };
 
 export const convertAmountByDecimal = (value: string | number, decimalPlaces: number): string => {
+    if (!Number.isInteger(decimalPlaces) || decimalPlaces < 0 || decimalPlaces > 255) throw new Error('Invalid decimal count.');
     const valueStr = value.toString();
+    if (decimalPlaces === 0) return valueStr;
     if (valueStr.length <= decimalPlaces) {
         return '0.' + '0'.repeat(decimalPlaces - valueStr.length) + valueStr;
     }
@@ -66,22 +68,21 @@ export const convertAmountByDecimal = (value: string | number, decimalPlaces: nu
     return integerPart + '.' + decimalPart;
 };
 
-export const convertAmountByDecimalToTx = (value: string | number, decimal: number) => {
-    const amount = value.toString();
-    if (amount.includes('.')) {
-        const [integerPart, fractionalPart] = amount.split('.');
-        const fractionalLength = fractionalPart.length;
-        if (fractionalLength > decimal) {
-            throw new Error(`The amount has more decimal places than allowed (${decimal})`);
-        }
-        const paddedFractional = fractionalPart.padEnd(decimal, '0');
-        const result = integerPart + paddedFractional;
-        return result.replace(/^0+/, '');
-    } else {
-        const paddedAmount = amount + '0'.repeat(decimal);
-        return paddedAmount;
+// Accept unsigned plain decimals with digits on both sides of an optional decimal point.
+export const convertAmountByDecimalToTx = (value: string | number, decimal: number): string => {
+    if (!Number.isInteger(decimal) || decimal < 0 || decimal > 255) throw new Error('Invalid decimal count.');
+    if (typeof value === 'number' && (!Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value * 10 ** decimal))) {
+        throw new Error('Numeric amount is unsafe; use a decimal string.');
     }
+    const amount = String(value);
+    if (!/^\d+(?:\.\d+)?$/.test(amount)) throw new Error('Invalid amount.');
+    const [integer, fraction = ''] = amount.split('.');
+    if (fraction.length > decimal) throw new Error(`The amount has more decimal places than allowed (${decimal})`);
+    return (integer + fraction.padEnd(decimal, '0')).replace(/^0+/, '') || '0';
 };
+
+export const sumIntegerStrings = (values: string[]): string =>
+    values.reduce((sum, value) => sum + BigInt(value), BigInt(0)).toString();
 
 export const convertToFctNumberForInput = (value: number | string) => {
     return makeDecimalPoint(convertToFctNumber(value), 6);
@@ -110,14 +111,10 @@ export const createOrdinal = (value: number) => {
 
 export const makeDecimalPoint = (value: string | number, point: number = 2) => {
     if (value === undefined) return '0';
-    const val = convertNumber(value).toString();
-    const pointPos = val.indexOf('.');
-
-    if (pointPos === -1) return Number(val).toFixed(point);
-
-    const splitValue = val.split('.');
-    const belowDecimal = splitValue[1].substring(0, point);
-    return Number(`${splitValue[0]}.${belowDecimal}`).toFixed(point);
+    const text = String(value);
+    if (!/^-?\d+(?:\.\d+)?$/.test(text)) return Number(convertNumber(value)).toFixed(point);
+    const [integer, fraction = ''] = text.split('.');
+    return point === 0 ? integer : `${integer}.${fraction.slice(0, point).padEnd(point, '0')}`;
 };
 
 export const handleDecimalPointLimit = (value: string) => {

@@ -15,12 +15,6 @@ interface IWalletJSONProps {
     timestamp: string;
 }
 
-interface IProposalJSONProps {
-    ignoreProposalAddressList: string[];
-    ignoreProposalIdList: number[];
-    timestamp: string;
-}
-
 export const useWalletJSON = () => {
     const { network } = useAppSelector((state) => state.storage);
 
@@ -28,8 +22,16 @@ export const useWalletJSON = () => {
         contactAddressList: [],
         timestamp: ''
     });
+    const request = useRef(0);
+    const key = useRef(network);
+    if (key.current !== network) { key.current = network; request.current++; }
+    useEffect(() => {
+        setWalletJson({ contactAddressList: [], timestamp: '' });
+        return () => { request.current++; };
+    }, [network]);
 
     const getWalletJsonData = useCallback(async () => {
+        const id = ++request.current;
         try {
             const response = await fetch(`${CHAIN_NETWORK[network].WALLET_JSON}`, {
                 headers: {
@@ -40,33 +42,38 @@ export const useWalletJSON = () => {
                 }
             });
             const data: IWalletJSONProps = await response.json();
-            setWalletJson(data);
+            if (id === request.current && key.current === network) setWalletJson(data);
         } catch (error) {
-            console.log(error);
+            throw error;
         }
-    }, []);
+    }, [network]);
 
     return { walletJson, getWalletJsonData };
 };
 
 export const useChainVersion = () => {
+    const { network } = useAppSelector((state) => state.storage);
     const [chainVer, setChainVer] = useState('');
     const [sdkVer, setSdkVer] = useState('');
+    const request = useRef(0);
+    const key = useRef(network);
+    if (key.current !== network) { key.current = network; request.current++; }
 
     const handleChainInfo = useCallback(async () => {
-        try {
-            const info = await getChainInfo();
-
+        const id = ++request.current;
+        const info = await getChainInfo();
+        if (id === request.current && key.current === network) {
             setChainVer(info.appVersion);
             setSdkVer(info.cosmosVersion);
-        } catch (error) {
-            throw error;
         }
-    }, []);
+    }, [network]);
 
     useEffect(() => {
-        handleChainInfo();
-    }, []);
+        setChainVer('');
+        setSdkVer('');
+        void handleChainInfo().catch(console.error);
+        return () => { request.current++; };
+    }, [handleChainInfo]);
 
     return {
         handleChainInfo,
@@ -81,8 +88,12 @@ export const useServerMessage = () => {
     const [minAppVer, setMinAppVer] = useState<string | null | undefined>(null);
     const [currentAppVer, setCurrentAppVer] = useState<string | null | undefined>(null);
     const [maintenanceState, setMaintenanceState] = useState<IMaintenanceState | null | undefined>(null);
+    const request = useRef(0);
+    const key = useRef(network);
+    if (key.current !== network) { key.current = network; request.current++; }
 
     const getMaintenanceData = useCallback(async () => {
+        const id = ++request.current;
         try {
             const data = await kyInstance
                 .get<any>(CHAIN_NETWORK[network].MAINTENANCE_URL, {
@@ -98,20 +109,28 @@ export const useServerMessage = () => {
                 })
                 .json();
 
-            setMinAppVer(data.minAppVer);
-            setCurrentAppVer(data.currentAppVer);
-            setMaintenanceState(data.maintenance);
+            if (id === request.current && key.current === network) {
+                setMinAppVer(data.minAppVer);
+                setCurrentAppVer(data.currentAppVer);
+                setMaintenanceState(data.maintenance);
+            }
         } catch (e) {
-            setMinAppVer(undefined);
-            setCurrentAppVer(undefined);
-            setMaintenanceState(undefined);
-            throw new Error('Failed Request');
+            if (id === request.current && key.current === network) {
+                setMinAppVer(undefined);
+                setCurrentAppVer(undefined);
+                setMaintenanceState(undefined);
+            }
+            throw e;
         }
-    }, []);
+    }, [network]);
 
     useEffect(() => {
-        getMaintenanceData();
-    }, []);
+        setMinAppVer(null);
+        setCurrentAppVer(null);
+        setMaintenanceState(null);
+        void getMaintenanceData().catch(console.error);
+        return () => { request.current++; };
+    }, [getMaintenanceData]);
 
     return {
         minAppVer,
@@ -121,37 +140,47 @@ export const useServerMessage = () => {
     };
 };
 
-export const usePrevious = (value: any) => {
-    const ref = useRef();
+export const usePrevious = <T,>(value: T) => {
+    const ref = useRef<T | undefined>(undefined);
     useEffect(() => {
         ref.current = value;
     });
     return ref.current;
 };
 
-export const useInterval = (callback: () => void, delay: number | null, startAfterDelayed: boolean = false) => {
-    const savedCallback = useRef<() => void>();
+export const useInterval = (callback: () => void | Promise<void>, delay: number | null, startAfterDelayed: boolean = false) => {
+    const savedCallback = useRef<() => void | Promise<void>>(callback);
 
     useEffect(() => {
         savedCallback.current = callback;
     }, [callback]);
 
     useEffect(() => {
-        let delayed = startAfterDelayed ? 0 : 1;
+        if (delay === null) return;
+
+        let cancelled = false;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const schedule = () => {
+            if (!cancelled) timer = setTimeout(tick, delay);
+        };
         function tick() {
-            if (delayed >= 1) {
-                if (savedCallback.current) savedCallback.current();
+            try {
+                const result = savedCallback.current();
+                if (result) {
+                    void result.catch(() => {}).finally(schedule);
+                } else {
+                    schedule();
+                }
+            } catch {
+                schedule();
             }
-            delayed = delayed + 1;
         }
 
-        if (delay !== null) {
-            tick();
-            const id = setInterval(tick, delay);
-            return () => {
-                delayed = 0;
-                clearInterval(id);
-            };
-        }
-    }, [delay]);
+        if (startAfterDelayed) schedule();
+        else tick();
+        return () => {
+            cancelled = true;
+            if (timer !== undefined) clearTimeout(timer);
+        };
+    }, [delay, startAfterDelayed]);
 };

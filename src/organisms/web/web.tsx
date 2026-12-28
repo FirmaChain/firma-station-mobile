@@ -17,7 +17,7 @@ interface IProps {
 const Web = ({ uri }: IProps) => {
     const navigation: ScreenNavgationProps = useNavigation();
 
-    const webViewRef = useRef<WebView>(null);
+    const webViewRef = useRef<WebView<object>>(null);
     const [navState, setNavState] = useState<WebViewNavigation>();
     const [backArrowActive, setBackArrowActive] = useState(false);
     const [forwardArrowActive, setForwardArrowActive] = useState(false);
@@ -96,7 +96,7 @@ const Web = ({ uri }: IProps) => {
                     </TouchableOpacity>
                 </View>
             </View>
-            <WebView
+            <WebView<object>
                 ref={webViewRef}
                 onNavigationStateChange={setNavState}
                 source={{ uri: uri }}

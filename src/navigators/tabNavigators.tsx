@@ -11,6 +11,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 // import { Image } from 'react-native';
 
+import ErrorBoundary from '@/components/errorBoundary';
 import { AppstoreIcon, InboxIcon, WalletIcon } from '@/components/icon/icon';
 
 const Tab = createBottomTabNavigator();
@@ -39,7 +40,6 @@ const TabNavigators = () => {
         >
             <Tab.Screen
                 name={'Wallet'}
-                children={() => <WalletScreen />}
                 listeners={() => ({
                     tabPress: () => {
                         CommonActions.handleScrollToTop(true);
@@ -50,10 +50,15 @@ const TabNavigators = () => {
                         return <WalletIcon size={24} color={focused ? WhiteColor : GrayColor} />;
                     }
                 }}
-            />
+            >
+                {() => (
+                    <ErrorBoundary>
+                        <WalletScreen />
+                    </ErrorBoundary>
+                )}
+            </Tab.Screen>
             <Tab.Screen
                 name={'Staking'}
-                children={() => <StakingScreen />}
                 listeners={() => ({
                     tabPress: () => {
                         CommonActions.handleScrollToTop(true);
@@ -64,10 +69,15 @@ const TabNavigators = () => {
                         return <InboxIcon size={24} color={focused ? WhiteColor : GrayColor} />;
                     }
                 }}
-            />
+            >
+                {({ navigation }) => (
+                    <ErrorBoundary onBack={() => navigation.navigate('Wallet')}>
+                        <StakingScreen />
+                    </ErrorBoundary>
+                )}
+            </Tab.Screen>
             <Tab.Screen
                 name={'Governance'}
-                children={() => <GovernanceScreen />}
                 listeners={() => ({
                     tabPress: () => {
                         CommonActions.handleScrollToTop(true);
@@ -79,10 +89,11 @@ const TabNavigators = () => {
                         // return <Image style={{ width: 24, height: 24, opacity: focused ? 1 : 0.6 }} source={ICON_DOCUMENT} />;
                     }
                 }}
-            />
+            >
+                {() => <GovernanceScreen />}
+            </Tab.Screen>
             <Tab.Screen
                 name={'Dapps'}
-                children={() => <DappsScreen />}
                 listeners={() => ({
                     tabPress: () => {
                         CommonActions.handleScrollToTop(true);
@@ -93,7 +104,9 @@ const TabNavigators = () => {
                         return <AppstoreIcon size={20} color={focused ? WhiteColor : GrayColor} />;
                     }
                 }}
-            />
+            >
+                {() => <DappsScreen />}
+            </Tab.Screen>
         </Tab.Navigator>
     );
 };

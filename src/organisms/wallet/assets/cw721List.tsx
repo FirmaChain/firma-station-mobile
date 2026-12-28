@@ -21,13 +21,13 @@ import { StorageActions } from '@/redux/actions';
 import { useAppSelector } from '@/redux/hooks';
 import { ICWContractsState } from '@/redux/types';
 import { easeInAndOutCustomAnim, fadeIn, fadeOut } from '@/util/animation';
-import { getCW721NFTImage } from '@/util/firma';
-import FastImage, { Source } from '@d11/react-native-fast-image';
+import { getCW721NftIdList, getCW721NFTImage } from '@/util/firma';
+import { readQueue } from '@/util/readQueue';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import ReorderableList, { reorderItems, useReorderableDrag } from 'react-native-reorderable-list';
+import { Animated, Image, ImageSourcePropType, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Reanimated, { useAnimatedRef } from 'react-native-reanimated';
+import Sortable, { type SortableGridDragEndCallback, type SortableGridRenderItem } from 'react-native-sortables';
 import Toast from 'react-native-toast-message';
 
 import { ForwardArrow, MenuIcon, RemoveIcon } from '@/components/icon/icon';
@@ -63,19 +63,20 @@ const CW721Item = ({
     handleRemoveItemSelect,
     removeContract
 }: CW721ItemProps) => {
-    const drag = useReorderableDrag();
     const navigation: ScreenNavgationProps = useNavigation();
-    const { cw721Thumbnail, handleCw721Thumbnail } = useCWContext();
+    const { cw721Thumbnail, handleCw721Thumbnail, queryKey } = useCWContext();
+    const { address: owner } = useAppSelector((state) => state.wallet);
 
     const handleThumbnail = async (item: ICW721ContractState) => {
         try {
-            const { totalNFTIds, address: contract } = item;
+            const { address: contract } = item;
 
             if (cw721Thumbnail[contract] && cw721Thumbnail[contract].length > 0) {
                 return cw721Thumbnail[contract];
             }
 
             const images = [];
+            const totalNFTIds = await readQueue(() => getCW721NftIdList(contract, owner, '0'));
 
             if (totalNFTIds.length > 0) {
                 for (let i = 0; i < Math.min(3, totalNFTIds.length); i++) {
@@ -93,10 +94,10 @@ const CW721Item = ({
                 }
             }
 
-            handleCw721Thumbnail(item.address, images);
+            handleCw721Thumbnail(item.address, images, queryKey);
         } catch (error) {
             console.log(error);
-            handleCw721Thumbnail(item.address, []);
+            handleCw721Thumbnail(item.address, [], queryKey);
         }
     };
 
@@ -113,10 +114,10 @@ const CW721Item = ({
         }
     }, [removeItemAddr, fadeAnimForRemove, item?.address]);
 
-    const getImageSource = (value: string | Source): Source => {
+    const getImageSource = (value: string | ImageSourcePropType): ImageSourcePropType => {
         return typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))
-            ? { uri: value, priority: FastImage.priority.low }
-            : (value as Source);
+            ? { uri: value }
+            : (value as ImageSourcePropType);
     };
 
     const images = cw721Thumbnail[item.address];
@@ -157,7 +158,7 @@ const CW721Item = ({
                     {images
                         .filter((value) => value !== '')
                         .map((value, idx) => (
-                            <FastImage
+                            <Image
                                 key={`${item.address}-${idx}`}
                                 style={styles.thumbnail}
                                 resizeMode="contain"
@@ -205,9 +206,11 @@ const CW721Item = ({
                         </Text>
                         <Animated.View>
                             {isEdit ? (
-                                <TouchableOpacity onLongPress={drag}>
-                                    <MenuIcon size={24} color={WhiteColor} />
-                                </TouchableOpacity>
+                                <Sortable.Handle>
+                                    <View style={styles.dragHandle}>
+                                        <MenuIcon size={24} color={WhiteColor} />
+                                    </View>
+                                </Sortable.Handle>
                             ) : (
                                 <ForwardArrow size={24} color={DarkGrayColor} />
                             )}
@@ -256,8 +259,9 @@ const CW721List = ({ data, isEdit }: IProps) => {
     const { address } = useAppSelector((state) => state.wallet);
     const { network, cw721Contracts } = useAppSelector((state) => state.storage);
 
+    const scrollRef = useAnimatedRef<Reanimated.ScrollView>();
     const fadeAnim = useRef(new Animated.Value(0)).current;
-    const { handleUpdateCW721WholeData } = useCWContext();
+    const { handleUpdateCW721WholeData, queryKey } = useCWContext();
     const nonExistStoreValue = Boolean(cw721Contracts === undefined || cw721Contracts[address] === undefined);
 
     const [removeItemAddr, setRemoveItemAddr] = useState<string>('');
@@ -273,7 +277,7 @@ const CW721List = ({ data, isEdit }: IProps) => {
 
     const removeContract = (removeAddress: string) => {
         const newData: ICW721ContractState[] = initialData.filter((_item) => _item.address.toLowerCase() !== removeAddress.toLowerCase());
-        handleUpdateCW721WholeData(newData);
+        handleUpdateCW721WholeData(newData, queryKey);
 
         /*
         ? to remove address immediately, redux update is madatory.
@@ -327,7 +331,7 @@ const CW721List = ({ data, isEdit }: IProps) => {
 
     const recreateList = (data: ICW721ContractState[]) => {
         const newCWData = data.map((item) => ({ ...item }));
-        handleUpdateCW721WholeData(newCWData);
+        handleUpdateCW721WholeData(newCWData, queryKey);
 
         // update redux after context state is being updated
         setTimeout(() => {
@@ -355,6 +359,26 @@ const CW721List = ({ data, isEdit }: IProps) => {
         return cw721Contracts[address].filter((one) => one.network.toLowerCase() === network.toLowerCase());
     }, [address, cw721Contracts, network]);
 
+    const keyExtractor = useCallback((item: ICW721ContractState) => item.address, []);
+
+    const renderItem: SortableGridRenderItem<ICW721ContractState> = ({ item, index }) => (
+        <CW721Item
+            item={item}
+            isLastItem={index >= data.length - 1}
+            isEdit={isEdit}
+            fadeAnim={fadeAnim}
+            animationState={AnimationState}
+            removeItemAddr={removeItemAddr}
+            handleRemoveItemSelect={handleRemoveItemSelect}
+            removeContract={removeContract}
+        />
+    );
+
+    const handleDragEnd: SortableGridDragEndCallback<ICW721ContractState> = ({ data: reordered, fromIndex, toIndex }) => {
+        if (fromIndex === toIndex) return;
+        recreateList(reordered);
+    };
+
     return (
         <View style={styles.container}>
             {nonExistStoreValue || currentNetworkContracts.length === 0 ? (
@@ -367,31 +391,24 @@ const CW721List = ({ data, isEdit }: IProps) => {
                             <Text style={{ color: PointLightColor }}> {currentNetworkContracts.length}</Text>
                         </Text>
                     </View>
-                    <GestureHandlerRootView style={{ backgroundColor: BgColor, paddingBottom: 80 }}>
-                        <ReorderableList
-                            data={initialData}
-                            style={{ maxHeight: 99999 }}
-                            renderItem={({ item, index }) => (
-                                <CW721Item
-                                    item={item}
-                                    isLastItem={index >= initialData.length - 1}
-                                    isEdit={isEdit}
-                                    fadeAnim={fadeAnim}
-                                    animationState={AnimationState}
-                                    removeItemAddr={removeItemAddr}
-                                    handleRemoveItemSelect={handleRemoveItemSelect}
-                                    removeContract={removeContract}
-                                />
-                            )}
-                            scrollEnabled={true}
-                            dragEnabled={isEdit}
-                            keyExtractor={(item) => item.address}
-                            onReorder={({ from, to }) => {
-                                if (from === to) return;
-                                recreateList(reorderItems(initialData, from, to));
-                            }}
+                    <Reanimated.ScrollView
+                        ref={scrollRef}
+                        style={{ flex: 1, backgroundColor: BgColor }}
+                        contentContainerStyle={{ paddingBottom: 80 }}
+                    >
+                        <Sortable.Grid
+                            columns={1}
+                            strategy="insert"
+                            customHandle
+                            sortEnabled={isEdit}
+                            dragActivationDelay={0}
+                            data={data}
+                            keyExtractor={keyExtractor}
+                            renderItem={renderItem}
+                            scrollableRef={scrollRef}
+                            onDragEnd={handleDragEnd}
                         />
-                    </GestureHandlerRootView>
+                    </Reanimated.ScrollView>
                 </Fragment>
             )}
         </View>
@@ -470,6 +487,9 @@ const styles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         color: TextDisableColor
+    },
+    dragHandle: {
+        padding: 4
     },
     removeConfirmBox: {
         flexDirection: 'row',

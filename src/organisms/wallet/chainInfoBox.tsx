@@ -17,11 +17,10 @@ const ChainInfoBox = ({ chainInfo }: IProps) => {
         return data.market_data.current_price.usd;
     }, [data]);
 
-    const priceChangePercentage = useMemo(() => {
-        if (data?.market_data === undefined) return 0;
-        return makeDecimalPoint(data.market_data.price_change_percentage_24h, 2);
-    }, [data]);
-    const isMinus = priceChangePercentage < 0;
+    const percentage = Number(data?.market_data?.price_change_percentage_24h);
+    const numericPercentage = Number.isFinite(percentage) ? percentage : 0;
+    const priceChangePercentage = makeDecimalPoint(numericPercentage, 2);
+    const isMinus = numericPercentage < 0;
 
     return (
         <View style={styles.container}>
